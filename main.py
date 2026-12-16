@@ -2475,7 +2475,7 @@ def lock_folder(connection):
         return
 
     import getpass as _getpass
-    folder_password = _getpass.getpass("Enter folder encryption password: ")
+    folder_password = _getpass.getpass("Enter folder PIN: ")
     if not folder_password:
         print("Password cannot be empty.")
         return
@@ -2538,7 +2538,7 @@ def unlock_folder(connection):
         return
 
     import getpass as _getpass
-    folder_password = _getpass.getpass("Enter folder encryption password: ")
+    folder_password = _getpass.getpass("Enter folder PIN: ")
     if not folder_password:
         print("Password cannot be empty.")
         return
@@ -2615,10 +2615,15 @@ def backup_database_files(connection=None, prefix="locker", write_activity=True)
             database_backup_path
         )
 
-        signature_was_copied = copy_file_if_exists(
-            DATABASE_SIGNATURE_FILE,
-            signature_backup_path
-        )
+        # Generate signature from the backup file itself
+        backup_signature = calculate_file_hmac(database_backup_path)
+        
+        if backup_signature is not None:
+            with open(signature_backup_path, "w", encoding="utf-8") as sig_file:
+                sig_file.write(backup_signature)
+            signature_was_copied = True
+        else:
+            signature_was_copied = False
 
         security_backup_path = None
 

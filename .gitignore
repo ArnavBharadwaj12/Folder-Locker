@@ -1,11 +1,21 @@
+# Python
+
 **pycache**/
 *.pyc
+*.pyo
+*.pyd
+
+# Build Output
 
 build/
 dist/
 
-Backups/
-Exports/
+# Virtual Environments
+
+venv/
+.env/
+
+# Application Data
 
 *.db
 *.signature
@@ -13,7 +23,52 @@ Exports/
 secret.key
 config.json
 activity.log
+security.log
 startup_diagnostics.log
+encrypted_files.json
+*.locked
+
+# User Generated Content
+
+Backups/
+Exports/
+Locked Folders/
+
+# Local design sources (kept on disk, not for VCS)
+
+design_source/
+
+# Installer Output
+
+Output/
+
+# Executables and Archives
 
 *.exe
 *.zip
+
+# IDE Files
+
+.vscode/
+.idea/
+
+# Windows Files
+
+Thumbs.db
+Desktop.ini
+
+# Testing & Debugging
+
+.pytest_cache/
+# Ignore temporary spec files, but allow Folder_Locker.spec
+*.spec
+!Folder_Locker.spec
+nul
+
+# Internal Documentation (not for production)
+
+AUDIT_*.md
+CLEANUP_*.md
+COLOR_AUDIT.md
+DESIGN_SYSTEM.md
+FRAMELESS_REPORT.md
