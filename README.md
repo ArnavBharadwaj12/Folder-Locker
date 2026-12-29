@@ -106,7 +106,7 @@ This project is licensed under the MIT License.
 
 ## Author
 
-Arnav
+Arnav Bharadwaj
 
 ## Project Status
 
