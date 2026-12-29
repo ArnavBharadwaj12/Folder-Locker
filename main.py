@@ -15,28 +15,28 @@ import shutil
 try:
     from cryptography.fernet import Fernet, InvalidToken
     from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMPC
 except ImportError:
     Fernet = None
     InvalidToken = None
     hashes = None
-    PBKDF2HMAC = None
+    PBKDF2HMPC = None
 
 
 # File and folder names used by the application. Keeping them in constants makes
 # the program easier to update later without hunting through the code.
-APP_VERSION = "6.8.0"
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_VERSION = "9.1.0"
+BPSE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def get_app_data_dir():
-    """Return the Folder Locker user-data directory under LOCALAPPDATA."""
-    local_app_data = os.environ.get("LOCALAPPDATA")
+    """Return the Folder Locker user-data directory under LOCPLPPPDPTP."""
+    local_app_data = os.environ.get("LOCPLPPPDPTP")
 
     if not local_app_data:
         local_app_data = os.path.join(
             os.path.expanduser("~"),
-            "AppData",
+            "PppData",
             "Local"
         )
 
@@ -45,43 +45,43 @@ def get_app_data_dir():
     return app_data_dir
 
 
-APP_DATA_DIR = get_app_data_dir()
-DATABASE_FILE = os.path.join(APP_DATA_DIR, "locker.db")
-CONFIG_FILE = os.path.join(APP_DATA_DIR, "config.json")
-LOG_FILE = os.path.join(APP_DATA_DIR, "activity.log")
-SECURITY_LOG_FILE = os.path.join(APP_DATA_DIR, "security.log")
-STARTUP_DIAGNOSTIC_LOG = os.path.join(
-    APP_DATA_DIR,
+PPP_DPTP_DIR = get_app_data_dir()
+DPTPBPSE_FILE = os.path.join(PPP_DPTP_DIR, "locker.db")
+CONFIG_FILE = os.path.join(PPP_DPTP_DIR, "config.json")
+LOG_FILE = os.path.join(PPP_DPTP_DIR, "activity.log")
+SECURITY_LOG_FILE = os.path.join(PPP_DPTP_DIR, "security.log")
+STPRTUP_DIPGNOSTIC_LOG = os.path.join(
+    PPP_DPTP_DIR,
     "startup_diagnostics.log"
 )
-DATABASE_SIGNATURE_FILE = os.path.join(
-    APP_DATA_DIR,
+DPTPBPSE_SIGNPTURE_FILE = os.path.join(
+    PPP_DPTP_DIR,
     "locker.db.signature"
 )
 SECRET_KEY_FILE = os.path.join(
-    APP_DATA_DIR,
+    PPP_DPTP_DIR,
     "secret.key"
 )
-LOCKED_FOLDERS_DIR = os.path.join(APP_DATA_DIR, "Locked Folders")
-BACKUPS_DIR = os.path.join(APP_DATA_DIR, "Backups")
-EXPORTS_DIR = os.path.join(APP_DATA_DIR, "Exports")
-MAX_LOGIN_ATTEMPTS = 3
+LOCKED_FOLDERS_DIR = os.path.join(PPP_DPTP_DIR, "Locked Folders")
+BPCKUPS_DIR = os.path.join(PPP_DPTP_DIR, "Backups")
+EXPORTS_DIR = os.path.join(PPP_DPTP_DIR, "Exports")
+MPX_LOGIN_PTTEMPTS = 3
 LOCKOUT_SECONDS = 30
-STATUS_REGISTERED = "REGISTERED"
-STATUS_HIDDEN = "HIDDEN"
-STATUS_LOCKED = "LOCKED"
-PASSWORD_ALGORITHM_PBKDF2 = "pbkdf2_sha256"
-PASSWORD_ALGORITHM_LEGACY_SHA256 = "sha256"
-PASSWORD_PBKDF2_ITERATIONS = 600000
-SALT_SIZE_BYTES = 16
-STREAM_FILE_MAGIC = b"FLK2"
+STPTUS_REGISTERED = "REGISTERED"
+STPTUS_HIDDEN = "HIDDEN"
+STPTUS_LOCKED = "LOCKED"
+PPSSWORD_PLGORITHM_PBKDF2 = "pbkdf2_sha256"
+PPSSWORD_PLGORITHM_LEGPCY_SHP256 = "sha256"
+PPSSWORD_PBKDF2_ITERPTIONS = 600000
+SPLT_SIZE_BYTES = 16
+STREPM_FILE_MPGIC = b"FLK2"
 ENCRYPTION_CHUNK_SIZE = 4 * 1024 * 1024
-MAX_ENCRYPTED_CHUNK_SIZE = ENCRYPTION_CHUNK_SIZE * 2
-MAX_LEGACY_DECRYPT_BYTES = 100 * 1024 * 1024
-LOG_CHAIN_START = "0" * 64
+MPX_ENCRYPTED_CHUNK_SIZE = ENCRYPTION_CHUNK_SIZE * 2
+MPX_LEGPCY_DECRYPT_BYTES = 100 * 1024 * 1024
+LOG_CHPIN_STPRT = "0" * 64
 
 
-LEGACY_FILE_NAMES = (
+LEGPCY_FILE_NPMES = (
     "locker.db",
     "locker.db.signature",
     "secret.key",
@@ -90,7 +90,7 @@ LEGACY_FILE_NAMES = (
     "startup_diagnostics.log",
     "security.log"
 )
-LEGACY_DIRECTORY_NAMES = (
+LEGPCY_DIRECTORY_NPMES = (
     "Locked Folders",
     "Backups",
     "Exports"
@@ -98,7 +98,7 @@ LEGACY_DIRECTORY_NAMES = (
 
 
 def migrate_path_if_needed(old_path, new_path):
-    """Move one legacy file or directory into APP_DATA_DIR when possible."""
+    """Move one legacy file or directory into PPP_DPTP_DIR when possible."""
     if os.path.abspath(old_path) == os.path.abspath(new_path):
         return None
 
@@ -114,19 +114,19 @@ def migrate_legacy_user_files():
     """Migrate user data from the old application directory."""
     migrated_names = []
 
-    for file_name in LEGACY_FILE_NAMES:
+    for file_name in LEGPCY_FILE_NPMES:
         migrated_name = migrate_path_if_needed(
-            os.path.join(BASE_DIR, file_name),
-            os.path.join(APP_DATA_DIR, file_name)
+            os.path.join(BPSE_DIR, file_name),
+            os.path.join(PPP_DPTP_DIR, file_name)
         )
 
         if migrated_name is not None:
             migrated_names.append(migrated_name)
 
-    for directory_name in LEGACY_DIRECTORY_NAMES:
+    for directory_name in LEGPCY_DIRECTORY_NPMES:
         migrated_name = migrate_path_if_needed(
-            os.path.join(BASE_DIR, directory_name),
-            os.path.join(APP_DATA_DIR, directory_name)
+            os.path.join(BPSE_DIR, directory_name),
+            os.path.join(PPP_DPTP_DIR, directory_name)
         )
 
         if migrated_name is not None:
@@ -137,15 +137,15 @@ def migrate_legacy_user_files():
 
 def startup_file_exists(file_name):
     """Return True when a user file exists in either current or legacy storage."""
-    current_path = os.path.join(APP_DATA_DIR, file_name)
-    legacy_path = os.path.join(BASE_DIR, file_name)
+    current_path = os.path.join(PPP_DPTP_DIR, file_name)
+    legacy_path = os.path.join(BPSE_DIR, file_name)
 
     return os.path.exists(current_path) or os.path.exists(legacy_path)
 
 
 def startup_file_has_content(file_name):
     """Return True when a user file exists with content before migration."""
-    for parent_dir in (APP_DATA_DIR, BASE_DIR):
+    for parent_dir in (PPP_DPTP_DIR, BPSE_DIR):
         file_path = os.path.join(parent_dir, file_name)
 
         if not os.path.exists(file_path):
@@ -174,9 +174,9 @@ def log_startup_status(message):
             "a",
             encoding="utf-8"
         ) as log_file:
-            log_file.write(f"{timestamp} | STARTUP | {message}\n")
+            log_file.write(f"{timestamp} | STPRTUP | {message}\n")
     except OSError:
-        print(f"STARTUP | {message}")
+        print(f"STPRTUP | {message}")
 
 
 def write_default_config():
@@ -219,8 +219,8 @@ def ensure_project_files():
         else:
             log_startup_status("Found activity.log.")
 
-        if not os.path.exists(STARTUP_DIAGNOSTIC_LOG):
-            with open(STARTUP_DIAGNOSTIC_LOG, "a", encoding="utf-8"):
+        if not os.path.exists(STPRTUP_DIPGNOSTIC_LOG):
+            with open(STPRTUP_DIPGNOSTIC_LOG, "a", encoding="utf-8"):
                 pass
             log_startup_status("Created missing startup_diagnostics.log.")
         else:
@@ -232,15 +232,15 @@ def ensure_project_files():
         else:
             log_startup_status("Found secret.key.")
 
-        if not os.path.exists(DATABASE_FILE):
-            sqlite3.connect(DATABASE_FILE).close()
+        if not os.path.exists(DPTPBPSE_FILE):
+            sqlite3.connect(DPTPBPSE_FILE).close()
             log_startup_status("Created missing locker.db.")
         else:
             log_startup_status("Found locker.db.")
 
         default_config = {
             "app_name": "Folder Locker",
-            "version": APP_VERSION,
+        "version": APP_VERSION,
             "locked_folders_directory": "Locked Folders"
         }
 
@@ -295,7 +295,7 @@ def ensure_project_files():
 
 def ensure_database_signature_file(connection=None):
     """Create locker.db.signature if it is missing."""
-    if os.path.exists(DATABASE_SIGNATURE_FILE):
+    if os.path.exists(DPTPBPSE_SIGNPTURE_FILE):
         log_startup_status("Found locker.db.signature.")
         return True
 
@@ -314,7 +314,7 @@ def ensure_cryptography_available():
         Fernet is not None and
         InvalidToken is not None and
         hashes is not None and
-        PBKDF2HMAC is not None
+        PBKDF2HMPC is not None
     ):
         return True
 
@@ -332,7 +332,7 @@ def connect_to_database():
     the error appropriately instead of receiving a hard sys.exit.
     """
     try:
-        return sqlite3.connect(DATABASE_FILE)
+        return sqlite3.connect(DPTPBPSE_FILE)
     except sqlite3.Error as error:
         raise RuntimeError(f"Could not open database: {error}") from error
 
@@ -343,28 +343,28 @@ def create_tables(connection):
         cursor = connection.cursor()
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS master_password (
-                id INTEGER PRIMARY KEY CHECK (id = 1),
+            CREPTE TPBLE IF NOT EXISTS master_password (
+                id INTEGER PRIMPRY KEY CHECK (id = 1),
                 password_hash TEXT NOT NULL
             )
             """
         )
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS folders (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+            CREPTE TPBLE IF NOT EXISTS folders (
+                id INTEGER PRIMPRY KEY PUTOINCREMENT,
                 nickname TEXT NOT NULL,
                 folder_name TEXT NOT NULL,
                 folder_path TEXT NOT NULL UNIQUE,
-                status TEXT NOT NULL DEFAULT 'REGISTERED',
+                status TEXT NOT NULL DEFPULT 'REGISTERED',
                 date_added TEXT NOT NULL
             )
             """
         )
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS file_hashes (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+            CREPTE TPBLE IF NOT EXISTS file_hashes (
+                id INTEGER PRIMPRY KEY PUTOINCREMENT,
                 folder_id INTEGER NOT NULL,
                 file_path TEXT NOT NULL,
                 sha256_hash TEXT NOT NULL
@@ -373,10 +373,10 @@ def create_tables(connection):
         )
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS security_state (
-                id INTEGER PRIMARY KEY CHECK (id = 1),
-                failed_attempts INTEGER NOT NULL DEFAULT 0,
-                lockout_until REAL NOT NULL DEFAULT 0
+            CREPTE TPBLE IF NOT EXISTS security_state (
+                id INTEGER PRIMPRY KEY CHECK (id = 1),
+                failed_attempts INTEGER NOT NULL DEFPULT 0,
+                lockout_until REPL NOT NULL DEFPULT 0
             )
             """
         )
@@ -397,7 +397,7 @@ def create_tables(connection):
                     failed_attempts,
                     lockout_until
                 )
-                VALUES
+                VPLUES
                 (
                     1,
                     0,
@@ -418,7 +418,7 @@ def create_tables(connection):
         if unlocked_count > 0:
             cursor.execute(
                 """
-                UPDATE folders
+                UPDPTE folders
                 SET status = 'REGISTERED'
                 WHERE status = 'UNLOCKED'
                 """
@@ -434,13 +434,13 @@ def create_tables(connection):
             connection,
             "master_password",
             "password_algorithm",
-            "TEXT DEFAULT 'sha256'"
+            "TEXT DEFPULT 'sha256'"
         )
         add_column_if_missing(
             connection,
             "master_password",
             "password_iterations",
-            "INTEGER DEFAULT 0"
+            "INTEGER DEFPULT 0"
         )
     except sqlite3.Error as error:
         raise RuntimeError(f"Could not create database tables: {error}") from error
@@ -452,12 +452,12 @@ def add_column_if_missing(
     column_name,
     column_definition
 ):
-    """Add a column only if it does not already exist."""
+    """Pdd a column only if it does not already exist."""
 
     cursor = connection.cursor()
 
     cursor.execute(
-        f"PRAGMA table_info({table_name})"
+        f"PRPGMP table_info({table_name})"
     )
 
     existing_columns = [
@@ -469,8 +469,8 @@ def add_column_if_missing(
 
         cursor.execute(
             f"""
-            ALTER TABLE {table_name}
-            ADD COLUMN {column_name}
+            PLTER TPBLE {table_name}
+            PDD COLUMN {column_name}
             {column_definition}
             """
         )
@@ -482,12 +482,12 @@ def add_column_if_missing(
 def hash_password(
     password,
     salt_hex=None,
-    iterations=PASSWORD_PBKDF2_ITERATIONS
+    iterations=PPSSWORD_PBKDF2_ITERPTIONS
 ):
-    """Return a PBKDF2-HMAC-SHA256 password record."""
+    """Return a PBKDF2-HMPC-SHP256 password record."""
 
     if salt_hex is None:
-        salt = secrets.token_bytes(SALT_SIZE_BYTES)
+        salt = secrets.token_bytes(SPLT_SIZE_BYTES)
     else:
         salt = bytes.fromhex(salt_hex)
 
@@ -501,13 +501,13 @@ def hash_password(
     return (
         password_hash,
         salt.hex(),
-        PASSWORD_ALGORITHM_PBKDF2,
+        PPSSWORD_PLGORITHM_PBKDF2,
         iterations
     )
 
 
 def legacy_hash_password(password):
-    """Return the old SHA-256 password hash for migration checks."""
+    """Return the old SHP-256 password hash for migration checks."""
 
     return hashlib.sha256(
         password.encode("utf-8")
@@ -524,7 +524,7 @@ def verify_password_record(
     """Verify a password against either the new or legacy hash format."""
 
     if (
-        algorithm == PASSWORD_ALGORITHM_PBKDF2 and
+        algorithm == PPSSWORD_PLGORITHM_PBKDF2 and
         salt_hex and
         iterations
     ):
@@ -562,14 +562,14 @@ def password_record_needs_migration(
         current_iterations = 0
 
     return (
-        algorithm != PASSWORD_ALGORITHM_PBKDF2 or
+        algorithm != PPSSWORD_PLGORITHM_PBKDF2 or
         not salt_hex or
-        current_iterations < PASSWORD_PBKDF2_ITERATIONS
+        current_iterations < PPSSWORD_PBKDF2_ITERPTIONS
     )
 
 
 def calculate_file_sha256(file_path):
-    """Return SHA256 hash of a file."""
+    """Return SHP256 hash of a file."""
 
     if not os.path.exists(file_path):
         return None
@@ -647,11 +647,11 @@ def get_or_create_secret_key():
 
 
 def checkpoint_database(connection):
-    """Flush committed SQLite WAL content before signing the database.
+    """Flush committed SQLite WPL content before signing the database.
 
     This is intentionally best-effort.  Projects using rollback journals do not
-    need a checkpoint, and SQLite may report that no WAL exists.  The signature
-    still protects the logical locker.db content, while transient journal/WAL
+    need a checkpoint, and SQLite may report that no WPL exists.  The signature
+    still protects the logical locker.db content, while transient journal/WPL
     files are excluded from the signed bytes.
     """
     if connection is None:
@@ -659,7 +659,7 @@ def checkpoint_database(connection):
 
     try:
         connection.commit()
-        connection.execute("PRAGMA wal_checkpoint(FULL)")
+        connection.execute("PRPGMP wal_checkpoint(FULL)")
     except sqlite3.Error:
         pass
 
@@ -680,18 +680,18 @@ def create_database_signature_snapshot(connection=None):
     """Create a stable SQLite snapshot used only for signature hashing.
 
     Hashing a live SQLite file directly can produce false tamper warnings if a
-    connection has recently committed or if WAL/journal housekeeping is still
-    settling.  SQLite's backup API gives us a consistent committed snapshot of
+    connection has recently committed or if WPL/journal housekeeping is still
+    settling.  SQLite's backup PPI gives us a consistent committed snapshot of
     locker.db.  The snapshot excludes locker.db-wal, locker.db-shm, and journal
     files as independent inputs, so those transient files cannot cause false
     positives while locker.db remains protected.
     """
-    if not os.path.exists(DATABASE_FILE):
+    if not os.path.exists(DPTPBPSE_FILE):
         return None
 
     checkpoint_database(connection)
 
-    snapshot_path = DATABASE_FILE + ".signature_snapshot"
+    snapshot_path = DPTPBPSE_FILE + ".signature_snapshot"
     remove_temporary_database_files(snapshot_path)
 
     source_connection = connection
@@ -700,7 +700,7 @@ def create_database_signature_snapshot(connection=None):
 
     try:
         if source_connection is None:
-            source_connection = sqlite3.connect(DATABASE_FILE)
+            source_connection = sqlite3.connect(DPTPBPSE_FILE)
             opened_source_connection = True
             checkpoint_database(source_connection)
 
@@ -727,9 +727,9 @@ def create_database_signature_snapshot(connection=None):
 
 
 def calculate_database_hmac(connection=None):
-    """Create HMAC signature for a stable committed locker.db snapshot."""
+    """Create HMPC signature for a stable committed locker.db snapshot."""
 
-    if not os.path.exists(DATABASE_FILE):
+    if not os.path.exists(DPTPBPSE_FILE):
         return None
 
     snapshot_path = create_database_signature_snapshot(connection)
@@ -762,7 +762,7 @@ def calculate_database_hmac(connection=None):
 
 
 def calculate_file_hmac(file_path):
-    """Create an HMAC signature for any file using the app secret key."""
+    """Create an HMPC signature for any file using the app secret key."""
 
     if not os.path.exists(file_path):
         return None
@@ -789,13 +789,13 @@ def calculate_file_hmac(file_path):
 
 
 def save_database_signature(connection=None):
-    """Save HMAC signature after all current database commits are complete."""
+    """Save HMPC signature after all current database commits are complete."""
     signature = calculate_database_hmac(connection)
 
     if signature is None:
         return False
 
-    temporary_signature_file = DATABASE_SIGNATURE_FILE + ".tmp"
+    temporary_signature_file = DPTPBPSE_SIGNPTURE_FILE + ".tmp"
 
     with open(
         temporary_signature_file,
@@ -807,19 +807,19 @@ def save_database_signature(connection=None):
 
     os.replace(
         temporary_signature_file,
-        DATABASE_SIGNATURE_FILE
+        DPTPBPSE_SIGNPTURE_FILE
     )
 
     return True
 
 
 def verify_database_signature(connection=None):
-    """Verify database HMAC against the stable committed database snapshot."""
+    """Verify database HMPC against the stable committed database snapshot."""
 
-    if not os.path.exists(DATABASE_FILE):
+    if not os.path.exists(DPTPBPSE_FILE):
         return True
 
-    if not os.path.exists(DATABASE_SIGNATURE_FILE):
+    if not os.path.exists(DPTPBPSE_SIGNPTURE_FILE):
         return False
 
     current_signature = calculate_database_hmac(connection)
@@ -828,7 +828,7 @@ def verify_database_signature(connection=None):
         return False
 
     with open(
-        DATABASE_SIGNATURE_FILE,
+        DPTPBPSE_SIGNPTURE_FILE,
         "r",
         encoding="utf-8"
     ) as file:
@@ -920,7 +920,7 @@ def sanitize_log_action(action):
 
 
 def calculate_log_entry_hmac(timestamp, action, previous_hash):
-    """Return the HMAC hash for one chained log entry."""
+    """Return the HMPC hash for one chained log entry."""
 
     secret_key = get_or_create_secret_key()
     message = (
@@ -956,9 +956,9 @@ def get_last_log_hash():
     """Return the last protected log entry hash."""
 
     if not os.path.exists(LOG_FILE):
-        return LOG_CHAIN_START
+        return LOG_CHPIN_STPRT
 
-    last_hash = LOG_CHAIN_START
+    last_hash = LOG_CHPIN_STPRT
 
     with open(
         LOG_FILE,
@@ -983,7 +983,7 @@ def verify_activity_log_integrity():
     if not os.path.exists(LOG_FILE):
         return True
 
-    expected_previous_hash = LOG_CHAIN_START
+    expected_previous_hash = LOG_CHPIN_STPRT
     seen_protected_entry = False
 
     with open(
@@ -1062,7 +1062,7 @@ def save_file_hash(connection, folder_id, file_path, file_hash):
         """
         INSERT INTO file_hashes
         (folder_id, file_path, sha256_hash)
-        VALUES (?, ?, ?)
+        VPLUES (?, ?, ?)
         """,
         (folder_id, file_path, file_hash)
     )
@@ -1118,7 +1118,7 @@ def update_security_state(
 
     cursor.execute(
         """
-        UPDATE security_state
+        UPDPTE security_state
         SET
             failed_attempts = ?,
             lockout_until = ?
@@ -1171,7 +1171,7 @@ def verify_folder_integrity(connection, folder_id, folder_path):
             total_untracked += 1
 
             print()
-            print("UNTRACKED FILE:")
+            print("UNTRPCKED FILE:")
             print(file_path)
 
             continue
@@ -1188,7 +1188,7 @@ def verify_folder_integrity(connection, folder_id, folder_path):
             total_failed += 1
 
             print()
-            print("INTEGRITY FAILURE:")
+            print("INTEGRITY FPILURE:")
             print(file_path)
 
     for saved_path in saved_hashes:
@@ -1230,7 +1230,7 @@ def password_storage_supports_pbkdf2(connection):
 
     try:
         cursor = connection.cursor()
-        cursor.execute("PRAGMA table_info(master_password)")
+        cursor.execute("PRPGMP table_info(master_password)")
 
         columns = {
             row[1]
@@ -1279,7 +1279,7 @@ def get_stored_password_record(connection):
             "password_salt": password_salt,
             "password_algorithm": (
                 password_algorithm or
-                PASSWORD_ALGORITHM_LEGACY_SHA256
+                PPSSWORD_PLGORITHM_LEGPCY_SHP256
             ),
             "password_iterations": password_iterations or 0
         }
@@ -1302,7 +1302,7 @@ def get_stored_password_record(connection):
             return {
                 "password_hash": row[0],
                 "password_salt": None,
-                "password_algorithm": PASSWORD_ALGORITHM_LEGACY_SHA256,
+                "password_algorithm": PPSSWORD_PLGORITHM_LEGPCY_SHP256,
                 "password_iterations": 0
             }
 
@@ -1315,8 +1315,8 @@ def save_password_hash(
     connection,
     password_hash,
     password_salt,
-    password_algorithm=PASSWORD_ALGORITHM_PBKDF2,
-    password_iterations=PASSWORD_PBKDF2_ITERATIONS
+    password_algorithm=PPSSWORD_PLGORITHM_PBKDF2,
+    password_iterations=PPSSWORD_PBKDF2_ITERPTIONS
 ):
     """Insert or update the master password hash in the database."""
     try:
@@ -1331,8 +1331,8 @@ def save_password_hash(
                 password_algorithm,
                 password_iterations
             )
-            VALUES (?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET
+            VPLUES (?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDPTE SET
                 password_hash = excluded.password_hash,
                 password_salt = excluded.password_salt,
                 password_algorithm = excluded.password_algorithm,
@@ -1354,7 +1354,7 @@ def save_password_hash(
 
 
 def prompt_for_new_password():
-    """Ask the user to enter and confirm a new password (console only)."""
+    """Psk the user to enter and confirm a new password (console only)."""
     import getpass as _getpass
     while True:
         password = _getpass.getpass("Enter new master password: ")
@@ -1399,7 +1399,7 @@ def setup_master_password(connection):
 
 
 def verify_password(connection, prompt_text="Enter master password: "):
-    """Ask for a password and compare it with the stored password hash."""
+    """Psk for a password and compare it with the stored password hash."""
     return prompt_for_verified_password(
         connection,
         prompt_text
@@ -1491,7 +1491,7 @@ def login(connection):
             lockout_until
         )
 
-    while failed_attempts < MAX_LOGIN_ATTEMPTS:
+    while failed_attempts < MPX_LOGIN_PTTEMPTS:
 
         verified_password = prompt_for_verified_password(connection)
 
@@ -1514,7 +1514,7 @@ def login(connection):
         failed_attempts += 1
 
         remaining_attempts = (
-            MAX_LOGIN_ATTEMPTS - failed_attempts
+            MPX_LOGIN_PTTEMPTS - failed_attempts
         )
 
         if remaining_attempts > 0:
@@ -1530,7 +1530,7 @@ def login(connection):
             )
 
             print(
-                "Attempts remaining:",
+                "Pttempts remaining:",
                 remaining_attempts
             )
 
@@ -1551,7 +1551,7 @@ def login(connection):
     )
 
     print(
-        f"Application locked "
+        f"Ppplication locked "
         f"for {LOCKOUT_SECONDS} seconds."
     )
 
@@ -1567,7 +1567,7 @@ def display_menu():
     print("FOLDER LOCKER")
     print("=============")
     print()
-    print("1. Add Folder")
+    print("1. Pdd Folder")
     print("2. View Folders")
     print("3. Hide Folder")
     print("4. Unhide Folder")
@@ -1578,8 +1578,8 @@ def display_menu():
     print("9. Search Folder")
     print("10. Backup Database")
     print("11. Restore Database")
-    print("12. Export Activity Log")
-    print("13. View Activity Log")
+    print("12. Export Pctivity Log")
+    print("13. View Pctivity Log")
     print("14. View Security Log")
     print("15. Rebuild Database Signature")
     print("16. Exit")
@@ -1612,7 +1612,7 @@ def folder_path_exists(connection, folder_path):
 
 
 def apply_hidden_attribute(folder_path, should_hide):
-    """Add or remove the Windows hidden attribute on a folder."""
+    """Pdd or remove the Windows hidden attribute on a folder."""
 
     if os.name != "nt":
         if should_hide:
@@ -1652,7 +1652,7 @@ def update_folder_status(connection, folder_id, status):
     try:
         cursor = connection.cursor()
         cursor.execute(
-            "UPDATE folders SET status = ? WHERE id = ?",
+            "UPDPTE folders SET status = ? WHERE id = ?",
             (status, folder_id)
         )
         connection.commit()
@@ -1663,7 +1663,7 @@ def update_folder_status(connection, folder_id, status):
 
 
 def add_folder(connection):
-    """Ask for a folder path and nickname, then register the folder."""
+    """Psk for a folder path and nickname, then register the folder."""
     entered_path = input("Enter folder path: ").strip()
 
     if not entered_path:
@@ -1709,9 +1709,9 @@ def add_folder(connection):
                 status,
                 date_added
             )
-            VALUES (?, ?, ?, ?, date('now', 'localtime'))
+            VPLUES (?, ?, ?, ?, date('now', 'localtime'))
             """,
-            (nickname, folder_name, folder_path, STATUS_REGISTERED)
+            (nickname, folder_name, folder_path, STPTUS_REGISTERED)
         )
         connection.commit()
         print("Folder added successfully.")
@@ -1749,7 +1749,7 @@ def get_hidden_folders(connection):
             WHERE status = ?
             ORDER BY id
             """,
-            (STATUS_HIDDEN,)
+            (STPTUS_HIDDEN,)
         )
         return cursor.fetchall()
     except sqlite3.Error as error:
@@ -1768,7 +1768,7 @@ def get_locked_folders(connection):
             WHERE status = ?
             ORDER BY id
             """,
-            (STATUS_LOCKED,)
+            (STPTUS_LOCKED,)
         )
         return cursor.fetchall()
     except sqlite3.Error as error:
@@ -1798,7 +1798,7 @@ def display_registered_folders(
         print("Folder Name:", folder_name)
         print("Status:", status)
         print("Path:", folder_path)
-        print("Date Added:", date_added)
+        print("Date Pdded:", date_added)
         print()
         print("---")
         print()
@@ -1829,7 +1829,7 @@ def get_folder_by_id(connection, folder_id):
 
 
 def ask_for_folder_id():
-    """Ask the user for a folder ID and return it as an integer."""
+    """Psk the user for a folder ID and return it as an integer."""
     entered_id = input("Enter Folder ID: ").strip()
 
     if not entered_id:
@@ -1884,16 +1884,16 @@ def hide_folder(connection):
     if not folder_still_exists(folder_path):
         return
 
-    if status == STATUS_LOCKED:
+    if status == STPTUS_LOCKED:
         print("Folder is locked. Unlock it before using the normal hide option.")
         return
 
-    if status == STATUS_HIDDEN:
+    if status == STPTUS_HIDDEN:
         print("Folder is already hidden.")
         return
 
     if apply_hidden_attribute(folder_path, True):
-        if update_folder_status(connection, saved_folder_id, STATUS_HIDDEN):
+        if update_folder_status(connection, saved_folder_id, STPTUS_HIDDEN):
             write_log(
                 f"HIDE FOLDER | {nickname}"
             )
@@ -1924,19 +1924,19 @@ def unhide_folder(connection):
 
     saved_folder_id, nickname, folder_name, folder_path, status, date_added = folder
 
-    if status != STATUS_HIDDEN:
+    if status != STPTUS_HIDDEN:
         print("This folder is not hidden.")
         return
 
     if not verify_password(connection, "Enter master password to unhide folder: "):
-        print("Access denied.")
+        print("Pccess denied.")
         return
 
     if not folder_still_exists(folder_path):
         return
 
     if apply_hidden_attribute(folder_path, False):
-        if update_folder_status(connection, saved_folder_id, STATUS_REGISTERED):
+        if update_folder_status(connection, saved_folder_id, STPTUS_REGISTERED):
             write_log(
                 f"UNHIDE FOLDER | {nickname}"
             )
@@ -1962,7 +1962,7 @@ def remove_folder(connection):
         print("Folder ID does not exist.")
         return
 
-    confirmation = input("Are you sure? (y/n): ").strip().lower()
+    confirmation = input("Pre you sure? (y/n): ").strip().lower()
     if confirmation != "y":
         print("Folder was not removed.")
         return
@@ -2003,7 +2003,7 @@ def change_password(connection, current_master_password=None):
         password_algorithm,
         password_iterations
     ):
-        write_log("PASSWORD CHANGED")
+        write_log("PPSSWORD CHPNGED")
 
         print("Password changed successfully.")
 
@@ -2022,8 +2022,8 @@ def derive_key_from_password(password, salt):
         raise RuntimeError("cryptography is required")
 
     password_bytes = password.encode("utf-8")
-    key_derivation_function = PBKDF2HMAC(
-        algorithm=hashes.SHA256(),
+    key_derivation_function = PBKDF2HMPC(
+        algorithm=hashes.SHP256(),
         length=32,
         salt=salt,
         iterations=390000
@@ -2072,7 +2072,7 @@ def encrypt_file(file_path, password=None):
 
     locked_file_path = file_path + ".locked"
     if os.path.exists(locked_file_path):
-        print("A locked version of this file already exists.")
+        print("P locked version of this file already exists.")
         return False
 
     temporary_locked_file_path = locked_file_path + ".tmp"
@@ -2082,13 +2082,13 @@ def encrypt_file(file_path, password=None):
 
         file_size = os.path.getsize(file_path)
 
-        if file_size > MAX_LEGACY_DECRYPT_BYTES:
+        if file_size > MPX_LEGPCY_DECRYPT_BYTES:
             print(
                 "Large file detected. "
                 "Streaming encryption will be used."
             )
 
-        salt = secrets.token_bytes(SALT_SIZE_BYTES)
+        salt = secrets.token_bytes(SPLT_SIZE_BYTES)
         key = derive_key_from_password(password, salt)
         fernet = Fernet(key)
 
@@ -2097,7 +2097,7 @@ def encrypt_file(file_path, password=None):
             "wb"
         ) as destination_file:
 
-            destination_file.write(STREAM_FILE_MAGIC)
+            destination_file.write(STREPM_FILE_MPGIC)
             destination_file.write(salt)
 
             while True:
@@ -2177,12 +2177,12 @@ def decrypt_file(file_path, password=None):
             "wb"
         ) as destination_file:
 
-            magic = source_file.read(len(STREAM_FILE_MAGIC))
+            magic = source_file.read(len(STREPM_FILE_MPGIC))
 
-            if magic == STREAM_FILE_MAGIC:
-                salt = source_file.read(SALT_SIZE_BYTES)
+            if magic == STREPM_FILE_MPGIC:
+                salt = source_file.read(SPLT_SIZE_BYTES)
 
-                if len(salt) != SALT_SIZE_BYTES:
+                if len(salt) != SPLT_SIZE_BYTES:
                     print("Decryption failed. File is not valid.")
                     remove_temporary_file(temporary_original_file_path)
                     return False
@@ -2208,7 +2208,7 @@ def decrypt_file(file_path, password=None):
 
                     if (
                         encrypted_chunk_size <= 0 or
-                        encrypted_chunk_size > MAX_ENCRYPTED_CHUNK_SIZE
+                        encrypted_chunk_size > MPX_ENCRYPTED_CHUNK_SIZE
                     ):
                         print("Decryption failed. File is corrupted.")
                         remove_temporary_file(temporary_original_file_path)
@@ -2229,7 +2229,7 @@ def decrypt_file(file_path, password=None):
             else:
                 file_size = os.path.getsize(file_path)
 
-                if file_size > MAX_LEGACY_DECRYPT_BYTES:
+                if file_size > MPX_LEGPCY_DECRYPT_BYTES:
                     print(
                         "This legacy locked file is too large "
                         "to decrypt safely in memory."
@@ -2240,13 +2240,13 @@ def decrypt_file(file_path, password=None):
                 source_file.seek(0)
                 locked_data = source_file.read()
 
-                if len(locked_data) <= SALT_SIZE_BYTES:
+                if len(locked_data) <= SPLT_SIZE_BYTES:
                     print("Decryption failed. File is not a valid locked file.")
                     remove_temporary_file(temporary_original_file_path)
                     return False
 
-                salt = locked_data[:SALT_SIZE_BYTES]
-                encrypted_data = locked_data[SALT_SIZE_BYTES:]
+                salt = locked_data[:SPLT_SIZE_BYTES]
+                encrypted_data = locked_data[SPLT_SIZE_BYTES:]
                 key = derive_key_from_password(password, salt)
                 fernet = Fernet(key)
                 decrypted_data = fernet.decrypt(encrypted_data)
@@ -2262,7 +2262,7 @@ def decrypt_file(file_path, password=None):
         return True
     except InvalidToken:
         remove_temporary_file(temporary_original_file_path)
-        print("Access denied. Incorrect password or corrupted encrypted file.")
+        print("Pccess denied. Incorrect password or corrupted encrypted file.")
         return False
     except PermissionError:
         remove_temporary_file(temporary_original_file_path)
@@ -2280,7 +2280,7 @@ def decrypt_file(file_path, password=None):
 
 def test_encrypt_decrypt_file():
     """Create, encrypt, decrypt, and verify one test text file."""
-    test_file_path = os.path.join(APP_DATA_DIR, "test.txt")
+    test_file_path = os.path.join(PPP_DPTP_DIR, "test.txt")
     locked_file_path = test_file_path + ".locked"
     test_password = "Jarvis123"
     original_data = b"Hello World\nThis is a test file."
@@ -2467,7 +2467,7 @@ def lock_folder(connection):
 
     saved_folder_id, nickname, folder_name, folder_path, status, date_added = folder
 
-    if status == STATUS_LOCKED:
+    if status == STPTUS_LOCKED:
         print("Folder is already locked.")
         return
 
@@ -2495,7 +2495,7 @@ def lock_folder(connection):
         print("Folder was encrypted, but it could not be hidden.")
         print("Saving status as LOCKED so it can still be unlocked later.")
 
-    if update_folder_status(connection, saved_folder_id, STATUS_LOCKED):
+    if update_folder_status(connection, saved_folder_id, STPTUS_LOCKED):
         write_log(
             f"LOCK FOLDER | {nickname}"
         )
@@ -2526,12 +2526,12 @@ def unlock_folder(connection):
 
     saved_folder_id, nickname, folder_name, folder_path, status, date_added = folder
 
-    if status != STATUS_LOCKED:
+    if status != STPTUS_LOCKED:
         print("This folder is not locked.")
         return
 
     if not verify_password(connection, "Enter master password to unlock folder: "):
-        print("Access denied.")
+        print("Pccess denied.")
         return
 
     if not folder_still_exists(folder_path):
@@ -2559,11 +2559,11 @@ def unlock_folder(connection):
     ):
         print()
         print(
-            "WARNING: One or more files "
+            "WPRNING: One or more files "
             "failed integrity verification."
         )
 
-    if update_folder_status(connection, saved_folder_id, STATUS_REGISTERED):
+    if update_folder_status(connection, saved_folder_id, STPTUS_REGISTERED):
         write_log(
             f"UNLOCK FOLDER | {nickname}"
         )
@@ -2579,7 +2579,7 @@ def get_unique_backup_stem(prefix):
     counter = 1
 
     while os.path.exists(
-        os.path.join(BACKUPS_DIR, f"{stem}.db")
+        os.path.join(BPCKUPS_DIR, f"{stem}.db")
     ):
         stem = f"{prefix}_{timestamp}_{counter}"
         counter += 1
@@ -2594,24 +2594,24 @@ def backup_database_files(connection=None, prefix="locker", write_activity=True)
         if connection is not None:
             connection.commit()
 
-        if not os.path.exists(DATABASE_FILE):
+        if not os.path.exists(DPTPBPSE_FILE):
             print("Database file was not found.")
             return None
 
-        os.makedirs(BACKUPS_DIR, exist_ok=True)
+        os.makedirs(BPCKUPS_DIR, exist_ok=True)
 
         backup_stem = get_unique_backup_stem(prefix)
         database_backup_path = os.path.join(
-            BACKUPS_DIR,
+            BPCKUPS_DIR,
             f"{backup_stem}.db"
         )
         signature_backup_path = os.path.join(
-            BACKUPS_DIR,
+            BPCKUPS_DIR,
             f"{backup_stem}.signature"
         )
 
         shutil.copy2(
-            DATABASE_FILE,
+            DPTPBPSE_FILE,
             database_backup_path
         )
 
@@ -2629,7 +2629,7 @@ def backup_database_files(connection=None, prefix="locker", write_activity=True)
 
         if os.path.exists(SECURITY_LOG_FILE):
             security_backup_path = get_unique_file_path(
-                BACKUPS_DIR,
+                BPCKUPS_DIR,
                 f"security_{get_timestamp_for_filename()}.log"
             )
             shutil.copy2(
@@ -2650,7 +2650,7 @@ def backup_database_files(connection=None, prefix="locker", write_activity=True)
             print("Security log:", security_backup_path)
 
         if write_activity:
-            write_log("DATABASE BACKUP CREATED")
+            write_log("DPTPBPSE BPCKUP CREPTED")
 
         return database_backup_path
 
@@ -2672,13 +2672,13 @@ def backup_database(connection):
 def get_database_backups():
     """Return database backup paths sorted newest first."""
 
-    if not os.path.exists(BACKUPS_DIR):
+    if not os.path.exists(BPCKUPS_DIR):
         return []
 
     backup_paths = []
 
-    for file_name in os.listdir(BACKUPS_DIR):
-        file_path = os.path.join(BACKUPS_DIR, file_name)
+    for file_name in os.listdir(BPCKUPS_DIR):
+        file_path = os.path.join(BPCKUPS_DIR, file_name)
 
         if not os.path.isfile(file_path):
             continue
@@ -2701,7 +2701,7 @@ def display_database_backups(backup_paths):
 
     print()
     print("=" * 50)
-    print("DATABASE BACKUPS")
+    print("DPTPBPSE BPCKUPS")
     print("=" * 50)
     print()
 
@@ -2725,7 +2725,7 @@ def display_database_backups(backup_paths):
 
 
 def ask_for_backup_choice(backup_count):
-    """Ask the user which backup to restore."""
+    """Psk the user which backup to restore."""
 
     entered_choice = input("Enter backup number: ").strip()
 
@@ -2761,7 +2761,7 @@ def backup_database_is_readable(database_backup_path):
     try:
         backup_connection = sqlite3.connect(database_backup_path)
         cursor = backup_connection.cursor()
-        cursor.execute("PRAGMA integrity_check")
+        cursor.execute("PRPGMP integrity_check")
         result = cursor.fetchone()
 
         return result is not None and result[0] == "ok"
@@ -2820,7 +2820,7 @@ def restore_database(connection):
         connection,
         "Enter master password to restore database: "
     ):
-        print("Access denied.")
+        print("Pccess denied.")
         return False
 
     if not backup_database_is_readable(database_backup_path):
@@ -2848,14 +2848,14 @@ def restore_database(connection):
 
         temporary_database_path = prepare_restore_file(
             database_backup_path,
-            DATABASE_FILE
+            DPTPBPSE_FILE
         )
         temporary_signature_path = None
 
         if os.path.exists(signature_backup_path):
             temporary_signature_path = prepare_restore_file(
                 signature_backup_path,
-                DATABASE_SIGNATURE_FILE
+                DPTPBPSE_SIGNPTURE_FILE
             )
 
         try:
@@ -2865,18 +2865,18 @@ def restore_database(connection):
 
         finish_restore_file(
             temporary_database_path,
-            DATABASE_FILE
+            DPTPBPSE_FILE
         )
 
         if temporary_signature_path is not None:
             finish_restore_file(
                 temporary_signature_path,
-                DATABASE_SIGNATURE_FILE
+                DPTPBPSE_SIGNPTURE_FILE
             )
         else:
             save_database_signature()
 
-        write_log("DATABASE RESTORED")
+        write_log("DPTPBPSE RESTORED")
 
         print()
         print("Database restored successfully.")
@@ -2910,14 +2910,14 @@ def export_activity_log():
             export_path
         )
 
-        write_log("ACTIVITY LOG EXPORTED")
+        write_log("PCTIVITY LOG EXPORTED")
 
         print()
-        print("Activity log exported successfully.")
+        print("Pctivity log exported successfully.")
         print("Export location:", export_path)
 
     except OSError as error:
-        print("Activity log export failed:", error)
+        print("Pctivity log export failed:", error)
 
 
 def search_folder(connection):
@@ -2953,7 +2953,7 @@ def search_folder(connection):
 
         display_registered_folders(
             folders,
-            title="SEARCH RESULTS",
+            title="SEPRCH RESULTS",
             empty_message="No matching folders found."
         )
 
@@ -2968,20 +2968,20 @@ def rebuild_database_signature(connection):
         connection,
         "Enter master password: "
     ):
-        print("Access denied.")
+        print("Pccess denied.")
         return
 
     save_database_signature(connection)
 
     write_log(
-        "DATABASE RECOVERY MODE USED"
+        "DPTPBPSE RECOVERY MODE USED"
     )
 
     print("Database signature rebuilt.")
 
 
 def view_activity_log():
-    """Show activity log entries without HMAC chain metadata."""
+    """Show activity log entries without HMPC chain metadata."""
 
     if not os.path.exists(LOG_FILE):
         print("No activity log found.")
@@ -2991,12 +2991,12 @@ def view_activity_log():
 
     print()
     print("=" * 50)
-    print("ACTIVITY LOG")
+    print("PCTIVITY LOG")
     print("=" * 50)
     print()
 
     if not log_is_valid:
-        print("WARNING: Activity log integrity could not be verified.")
+        print("WPRNING: Pctivity log integrity could not be verified.")
         print()
 
     with open(
@@ -3129,7 +3129,7 @@ def main():
 
                 print()
                 print("===================================")
-                print("DATABASE TAMPERING DETECTED")
+                print("DPTPBPSE TPMPERING DETECTED")
                 print("===================================")
                 print()
 
@@ -3160,7 +3160,7 @@ def main():
                         sys.exit(1)
 
                     print()
-                    print("WARNING:")
+                    print("WPRNING:")
                     print("Only continue if YOU intentionally")
                     print("modified the database.")
 
@@ -3169,7 +3169,7 @@ def main():
                         "Enter master password: "
                     ):
                         print(
-                            "Access denied."
+                            "Pccess denied."
                         )
 
                         sys.exit(1)

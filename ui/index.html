@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <title>Folder Locker</title>
+  <style>
+    /* Strict 5-Color Brand Palette & Alpha Derivatives */
+    :root {
+      --fl-black: #000000;
+      --fl-navy: #14223D;
+      --fl-orange: #FCA412;
+      --fl-grey: #E5E5E5;
+      --fl-white: #FFFFFF;
+      /* Width of the frameless caption controls (3 x 36px + 2 x 6px gaps) */
+      --fl-controls-w: 120px;
+
+      /* Theme CSS custom properties - Light theme as default */
+      /* Background surfaces */
+      --bg-body: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(229, 229, 229, 0.82) 100%);
+      --bg-body-solid: #E5E5E5;
+      --bg-glass: rgba(255, 255, 255, 0.74);
+      --bg-glass-elevated: rgba(255, 255, 255, 0.86);
+      --bg-white: #FFFFFF;
+      --bg-sidebar: linear-gradient(180deg, #14223D 0%, rgba(20, 34, 61, 0.96) 100%);
+      --bg-input: #FFFFFF;
+      --bg-toggle-off: #E5E5E5;
+      --bg-pill-inactive: #E5E5E5;
+      --bg-card-status: #FFFFFF;
+      /* Text colors */
+      --text-primary: #000000;
+      --text-secondary: #14223D;
+      --text-secondary-muted: rgba(20, 34, 61, 0.8);
+      --text-inverted: #FFFFFF;
+      --text-nav-inactive: rgba(255, 255, 255, 0.78);
+      --text-nav-active: #FFFFFF;
+      --text-nav-badge: #FFFFFF;
+      /* Borders */
+      --border-light: #E5E5E5;
+      --border-glass: rgba(229, 229, 229, 0.95);
+      --border-white: #FFFFFF;
+      --border-sidebar-accent: rgba(252, 164, 18, 0.45);
+      --border-focus: #FCA412;
+      /* Accents */
+      --accent-primary: #FCA412;
+      --accent-hover: rgba(252, 164, 18, 0.92);
+      --accent-on-dark: #FCA412;
+      --accent-dot: #FCA412;
+      /* Shadows */
+      --shadow-card: 0 10px 28px rgba(20, 34, 61, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
+      --shadow-card-elevated: 0 16px 36px rgba(20, 34, 61, 0.07), 0 3px 10px rgba(0, 0, 0, 0.03);
+      --shadow-sidebar: 0 14px 32px rgba(20, 34, 61, 0.22);
+      --shadow-button: 0 6px 16px rgba(252, 164, 18, 0.32);
+      --shadow-button-hover: 0 9px 20px rgba(252, 164, 18, 0.38);
+      --shadow-neumorphic-inset: inset 0 2px 5px rgba(20, 34, 61, 0.06);
+    }
+
+    /* Dark theme - using exact palette from requirements */
+    :root[data-theme="dark"] {
+      /* Background surfaces */
+      --bg-body: #0B0F14;
+      --bg-body-solid: #0B0F14;
+      --bg-glass: #151D2B;
+      --bg-glass-elevated: #1B2636;
+      --bg-white: #101722;
+      --bg-sidebar: #0C1628;
+      --bg-input: #111A26;
+      --bg-toggle-off: #202B3B;
+      --bg-pill-inactive: #202B3B;
+      --bg-card-status: #151D2B;
+      /* Text colors */
+      --text-primary: #F5F7FA;
+      --text-secondary: #B7C1CF;
+      --text-secondary-muted: #8793A5;
+      --text-inverted: #000000;
+      --text-nav-inactive: rgba(255, 255, 255, 0.60);
+      --text-nav-active: #FFFFFF;
+      --text-nav-badge: #FFFFFF;
+      /* Borders */
+      --border-light: #2B3748;
+      --border-glass: #2B3748;
+      --border-white: #2B3748;
+      --border-sidebar-accent: rgba(252, 164, 18, 0.45);
+      --border-focus: #FCA412;
+      /* Accents */
+      --accent-primary: #FCA412;
+      --accent-hover: #E8960F;
+      --accent-on-dark: #FCA412;
+      --accent-dot: #FCA412;
+      /* Shadows */
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.15);
+      --shadow-card-elevated: 0 16px 36px rgba(0, 0, 0, 0.4), 0 3px 10px rgba(0, 0, 0, 0.2);
+      --shadow-sidebar: 0 14px 32px rgba(0, 0, 0, 0.5);
+      --shadow-button: 0 6px 16px rgba(252, 164, 18, 0.32);
+      --shadow-button-hover: 0 9px 20px rgba(252, 164, 18, 0.38);
+      --shadow-neumorphic-inset: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--bg-body);
+      background-color: var(--bg-body-solid);
+      color: var(--text-primary);
+      font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Frameless window: the glass surface IS the window, edge to edge */
+    .app-window {
+      width: 100vw;
+      height: 100vh;
+      padding: 8px 16px 15px 17px;
+      display: flex;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      /* Shell inset Y: vertical spacing from window edge to sidebar and body top/bottom */
+      --shell-inset-y: 17px; /* 8px app-window padding + 9px sidebar top offset */
+    }
+
+    /* Integrated Deep Navy Sidebar */
+    .navy-sidebar {
+      width: 236px;
+      flex-shrink: 0;
+      margin-top: var(--shell-inset-y);
+      margin-bottom: var(--shell-inset-y);
+      background: var(--bg-sidebar);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sidebar);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 12px;
+      color: var(--text-inverted);
+    }
+
+    /* Frosted Glass Floating Card */
+    .glass-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-card);
+      transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .glass-card-elevated {
+      background: var(--bg-glass-elevated);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 20px;
+      border: 1px solid var(--border-white);
+      box-shadow: var(--shadow-card-elevated);
+    }
+
+    /* Soft Neumorphic Inset Well */
+    .neumorphic-inset {
+      background: var(--bg-pill-inactive);
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-neumorphic-inset);
+    }
+
+    /* Navigation Pills inside Navy Sidebar */
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      color: var(--text-nav-inactive);
+      transition: all 150ms ease;
+      position: relative;
+      text-align: left;
+    }
+
+    .nav-pill:hover:not(.nav-pill-active) {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-nav-active);
+    }
+
+    .nav-pill-active {
+      background: linear-gradient(90deg, rgba(252, 164, 18, 0.24) 0%, rgba(252, 164, 18, 0.12) 100%);
+      color: var(--text-nav-active);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--border-sidebar-accent);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--text-inverted);
+      font-weight: 600;
+      border-radius: 12px;
+      box-shadow: var(--shadow-button);
+      transition: all 140ms ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-button-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--bg-white);
+      color: var(--text-secondary);
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 140ms ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-white);
+      border-color: var(--border-focus);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(0);
+    }
+
+    /* Windows 11 Caption Controls */
+    .win-caption-btn {
+      width: 36px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: var(--bg-white);
+      border: 1px solid var(--border-light);
+      transition: all 130ms ease;
+    }
+
+    .win-caption-btn:hover {
+      background: var(--bg-white);
+      color: var(--text-primary);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .win-caption-close:hover {
+      background: #B42318;
+      color: #FFFFFF;
+      border-color: #B42318;
+    }
+
+    /* Frameless window chrome: drag regions, resize grips, caption controls */
+    #drag-strip-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      z-index: 64;
+    }
+
+    /* Header: flex container with justify-between. Title block on the left,
+       action button + caption controls in a flex group on the right.
+       padding-right stays 0 so the controls keep their ~16px window inset
+       from the app-window padding (the app-window has padding-right: 16px).
+       padding-top uses --shell-inset-y to align with sidebar top edge. */
+    .app-header {
+      padding-right: 0;
+      padding-top: var(--shell-inset-y);
+    }
+
+    .window-grips {
+      position: absolute;
+      inset: 0;
+      z-index: 66;
+      pointer-events: none;
+    }
+
+    .resize-grip {
+      position: absolute;
+      pointer-events: auto;
+    }
+
+    .grip-n { top: 0; left: 12px; right: 12px; height: 6px; cursor: ns-resize; }
+    .grip-s { bottom: 0; left: 12px; right: 12px; height: 6px; cursor: ns-resize; }
+    .grip-w { left: 0; top: 12px; bottom: 12px; width: 6px; cursor: ew-resize; }
+    .grip-e { right: 0; top: 12px; bottom: 12px; width: 6px; cursor: ew-resize; }
+    .grip-nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+    .grip-se { bottom: 0; right: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+    .grip-ne { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+    .grip-sw { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+
+    #app-window.is-maximized .resize-grip {
+      display: none;
+    }
+
+    /* Caption controls live inside the header's right-aligned flex group,
+       sharing the row with the Add Folder button. position:relative + z-index
+       keeps them above modal/lock overlays. The parent flex container has
+       gap-3 (12px) between the button and controls; controls themselves have
+       gap:6px between each button. */
+    #caption-controls {
+      position: relative;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    #app-window.is-maximized .win-ico-max {
+      display: none;
+    }
+
+    #app-window:not(.is-maximized) .win-ico-restore {
+      display: none;
+    }
+
+    /* Custom Scrollbar using only palette colors */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--text-secondary-muted);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-secondary);
+    }
+
+    /* Dark theme overrides for inline Tailwind color classes */
+    [data-theme="dark"] .text-\[\#000000\] {
+      color: #F5F7FA !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\] {
+      color: #B7C1CF !important;
+    }
+    [data-theme="dark"] .bg-\[\#FFFFFF\] {
+      background-color: #151D2B !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\] {
+      background-color: #202B3B !important;
+    }
+    [data-theme="dark"] .border-\[\#E5E5E5\] {
+      border-color: #2B3748 !important;
+    }
+    [data-theme="dark"] .bg-\[\#14223D\] {
+      background-color: #0C1628 !important;
+    }
+    [data-theme="dark"] .text-\[\#FCA412\] {
+      color: #FCA412 !important;
+    }
+    [data-theme="dark"] .text-\[\#FFFFFF\] {
+      color: #FFFFFF !important;
+    }
+    [data-theme="dark"] input.bg-\[\#FFFFFF\],
+    [data-theme="dark"] input.bg-\[\#E5E5E5\] {
+      background-color: #111A26 !important;
+      color: #F5F7FA !important;
+    }
+    [data-theme="dark"] input.border-\[\#E5E5E5\] {
+      border-color: #2B3748 !important;
+    }
+    [data-theme="dark"] input.text-\[\#000000\] {
+      color: #F5F7FA !important;
+    }
+    [data-theme="dark"] label.text-\[\#14223D\] {
+      color: #B7C1CF !important;
+    }
+    [data-theme="dark"] .glass-card .bg-\[\#FFFFFF\] {
+      background-color: #151D2B !important;
+    }
+    [data-theme="dark"] .glass-card .border-\[\#E5E5E5\] {
+      border-color: #2B3748 !important;
+    }
+    [data-theme="dark"] .glass-card .text-\[\#000000\] {
+      color: #F5F7FA !important;
+    }
+    [data-theme="dark"] .glass-card .text-\[\#14223D\] {
+      color: #B7C1CF !important;
+    }
+    [data-theme="dark"] .bg-\[\#14223D\] {
+      background-color: #0C1628 !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\] {
+      color: #B7C1CF !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/70 {
+      background-color: rgba(32, 43, 59, 0.7) !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\]\/75 {
+      color: rgba(183, 193, 207, 0.75) !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\]\/80 {
+      color: rgba(183, 193, 207, 0.8) !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\]\/60 {
+      color: rgba(183, 193, 207, 0.6) !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\]\/50 {
+      color: rgba(183, 193, 207, 0.5) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/60 {
+      background-color: rgba(32, 43, 59, 0.6) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/65 {
+      background-color: rgba(32, 43, 59, 0.65) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/70 {
+      background-color: rgba(32, 43, 59, 0.7) !important;
+    }
+    [data-theme="dark"] .border-\[\#E5E5E5\]\/95 {
+      border-color: rgba(43, 55, 72, 0.95) !important;
+    }
+    [data-theme="dark"] .bg-\[\#FFFFFF\]\/90 {
+      background-color: rgba(21, 29, 43, 0.9) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/45 {
+      background-color: rgba(32, 43, 59, 0.45) !important;
+    }
+    [data-theme="dark"] .border-\[\#E5E5E5\]\/90 {
+      border-color: rgba(43, 55, 72, 0.9) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/62 {
+      background-color: rgba(32, 43, 59, 0.62) !important;
+    }
+
+    /* Dark theme overrides for dynamically created modals */
+    [data-theme="dark"] .bg-\[\#14223D\]\/35 {
+      background-color: rgba(0, 0, 0, 0.6) !important;
+    }
+    [data-theme="dark"] .bg-\[\#14223D\]\/85 {
+      background-color: rgba(0, 0, 0, 0.85) !important;
+    }
+    [data-theme="dark"] .glass-card-elevated .text-\[\#000000\] {
+      color: #F5F7FA !important;
+    }
+    [data-theme="dark"] .glass-card-elevated .text-\[\#14223D\] {
+      color: #B7C1CF !important;
+    }
+    [data-theme="dark"] .glass-card-elevated .border-\[\#E5E5E5\] {
+      border-color: #2B3748 !important;
+    }
+    [data-theme="dark"] .glass-card-elevated .bg-\[\#E5E5E5\]\/70 {
+      background-color: rgba(32, 43, 59, 0.7) !important;
+    }
+    [data-theme="dark"] .glass-card-elevated .bg-\[\#FFFFFF\] {
+      background-color: #151D2B !important;
+    }
+    [data-theme="dark"] .text-\[\#B42318\] {
+      color: #F87171 !important;
+    }
+    [data-theme="dark"] .bg-\[\#FCA412\]\/25 {
+      background-color: rgba(252, 164, 18, 0.25) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\] {
+      background-color: #202B3B !important;
+    }
+    [data-theme="dark"] .bg-\[\#FFFFFF\]\/88 {
+      background-color: rgba(21, 29, 43, 0.88) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/62 {
+      background-color: rgba(32, 43, 59, 0.62) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/45 {
+      background-color: rgba(32, 43, 59, 0.45) !important;
+    }
+    /* Additional dark theme overrides for UI elements */
+    [data-theme="dark"] .text-\[\#14223D\] {
+      color: #B7C1CF !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\]\/70 {
+      color: rgba(183, 193, 207, 0.7) !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\]\/80 {
+      color: rgba(183, 193, 207, 0.8) !important;
+    }
+    [data-theme="dark"] .text-\[\#14223D\]\/75 {
+      color: rgba(183, 193, 207, 0.75) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/70 {
+      background-color: rgba(32, 43, 59, 0.7) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/60 {
+      background-color: rgba(32, 43, 59, 0.6) !important;
+    }
+    [data-theme="dark"] .bg-\[\#E5E5E5\]\/65 {
+      background-color: rgba(32, 43, 59, 0.65) !important;
+    }
+    [data-theme="dark"] .border-\[\#E5E5E5\]\/70 {
+      border-color: rgba(43, 55, 72, 0.7) !important;
+    }
+    [data-theme="dark"] .bg-\[\#FFFFFF\]\/74 {
+      background-color: rgba(21, 29, 43, 0.74) !important;
+    }
+    [data-theme="dark"] .bg-\[\#FFFFFF\]\/86 {
+      background-color: rgba(27, 38, 54, 0.86) !important;
+    }
+    /* Dark theme overrides for rgba colors */
+    [data-theme="dark"] .bg-\[rgba\(255\,255\,255\,0\.12\)\] {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    [data-theme="dark"] .bg-\[rgba\(252\,164\,18\,0\.16\)\] {
+      background-color: rgba(252, 164, 18, 0.16) !important;
+    }
+    [data-theme="dark"] .hover\:bg-\[rgba\(252\,164\,18\,0\.26\)\]:hover {
+      background-color: rgba(252, 164, 18, 0.26) !important;
+    }
+    [data-theme="dark"] .bg-\[rgba\(0\,0\,0\,0\.28\)\] {
+      background-color: rgba(0, 0, 0, 0.28) !important;
+    }
+    [data-theme="dark"] .bg-\[rgba\(255\,255\,255\,0\.08\)\] {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .border-\[rgba\(255\,255\,255\,0\.1\)\] {
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    [data-theme="dark"] .border-\[rgba\(255\,255\,255\,0\.08\)\] {
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .border-\[rgba\(252\,164\,18\,0\.4\)\] {
+      border-color: rgba(252, 164, 18, 0.4) !important;
+    }
+    [data-theme="dark"] .border-\[rgba\(252\,164\,18\,0\.45\)\] {
+      border-color: rgba(252, 164, 18, 0.45) !important;
+    }
+    [data-theme="dark"] .text-\[rgba\(255\,255\,255\,0\.62\)\] {
+      color: rgba(255, 255, 255, 0.62) !important;
+    }
+    [data-theme="dark"] .text-\[rgba\(255\,255\,255\,0\.75\)\] {
+      color: rgba(255, 255, 255, 0.75) !important;
+    }
+    [data-theme="dark"] .text-\[rgba\(255\,255\,255\,0\.78\)\] {
+      color: rgba(255, 255, 255, 0.78) !important;
+    }
+    [data-theme="dark"] .text-\[rgba\(255\,255\,255\,0\.6\)\] {
+      color: rgba(255, 255, 255, 0.6) !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Frameless window: glass surface fills the whole window edge to edge -->
+  <div id="app-window" class="app-window" role="application" aria-label="Folder Locker Desktop Application">
+
+      <!-- LEFT VERTICAL SIDEBAR (Deep Navy #14223D) -->
+      <aside class="navy-sidebar" aria-label="Primary Sidebar">
+        <div>
+          <!-- Brand Header -->
+          <div class="px-2.5 pt-1 pb-5 mb-3 border-b border-[rgba(255,255,255,0.1)] flex items-center gap-3">
+            <div class="w-10 h-10 rounded-[13px] bg-[rgba(255,255,255,0.08)] border border-[rgba(252,164,18,0.45)] flex items-center justify-center shrink-0 shadow-inner">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FCA412" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <rect x="9" y="10.5" width="6" height="4.5" rx="1" stroke="#FFFFFF" stroke-width="1.6"/>
+                <path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5" stroke="#FFFFFF" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[15.5px] font-semibold tracking-tight text-[#FFFFFF] leading-tight">Folder Locker</div>
+              <div class="text-[11px] text-[rgba(255,255,255,0.62)] mt-0.5">Windows Security Suite</div>
+            </div>
+          </div>
+
+          <!-- Navigation Tabs (Strictly Existing Application Pages) -->
+          <nav class="space-y-1.5" aria-label="Application Views">
+            <!-- 1. Dashboard -->
+            <button type="button" data-tab="dashboard" class="nav-pill nav-pill-active" aria-current="page">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] text-[#FCA412] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="2"/>
+                  <rect x="14" y="3" width="7" height="7" rx="2"/>
+                  <rect x="14" y="14" width="7" height="7" rx="2"/>
+                  <rect x="3" y="14" width="7" height="7" rx="2"/>
+                </svg>
+                <span>Dashboard</span>
+              </span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FCA412] nav-dot"></span>
+            </button>
+
+            <!-- 2. Managed Folders -->
+            <button type="button" data-tab="folders" class="nav-pill">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] text-[rgba(255,255,255,0.75)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                </svg>
+                <span>Managed Folders</span>
+              </span>
+              <span id="sidebar-folder-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[rgba(255,255,255,0.12)] text-[#FFFFFF]">0</span>
+            </button>
+
+            <!-- 3. File Encryption -->
+            <button type="button" data-tab="encryption" class="nav-pill">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] text-[rgba(255,255,255,0.75)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="11" width="16" height="10" rx="2"/>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                  <circle cx="12" cy="16" r="1"/>
+                </svg>
+                <span>File Encryption</span>
+              </span>
+              <span id="sidebar-encrypted-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[rgba(255,255,255,0.12)] text-[#FFFFFF]">0</span>
+            </button>
+
+            <!-- 4. Backup & Restore -->
+            <button type="button" data-tab="backup" class="nav-pill">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] text-[rgba(255,255,255,0.75)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M12 7v5l3 2"/>
+                </svg>
+                <span>Backup &amp; Restore</span>
+              </span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FCA412] nav-dot hidden"></span>
+            </button>
+
+            <!-- 5. Authentication -->
+            <button type="button" data-tab="auth" class="nav-pill">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] text-[rgba(255,255,255,0.75)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="15" r="4"/>
+                  <path d="M10.85 12.15 19 4"/>
+                  <path d="m18 5 2 2"/>
+                  <path d="m15 8 2 2"/>
+                </svg>
+                <span>Authentication</span>
+              </span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FCA412] nav-dot hidden"></span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Bottom Vault Lock Trigger -->
+        <div class="space-y-2.5">
+          <div class="p-3.5 rounded-[14px] bg-[rgba(0,0,0,0.28)] border border-[rgba(255,255,255,0.08)]">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] font-medium text-[#FFFFFF]">Vault Session</span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#FCA412]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FCA412]"></span>
+                Authenticated
+              </span>
+            </div>
+            <p class="text-[11px] text-[rgba(255,255,255,0.62)] mt-1 leading-relaxed">
+              Master password verified for local NTFS protection.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="w-full py-2.5 px-3.5 rounded-[13px] bg-[rgba(252,164,18,0.16)] hover:bg-[rgba(252,164,18,0.26)] border border-[rgba(252,164,18,0.4)] text-[#FFFFFF] text-[12.5px] font-semibold flex items-center justify-center gap-2 transition-all"
+          >
+            <svg class="w-4 h-4 text-[#FCA412]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            <span>Lock Vault Now</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN WORKSPACE -->
+      <div class="flex-1 flex flex-col min-w-0 h-full">
+
+        <!-- TOP APPLICATION HEADER -->
+        <header class="app-header px-5 pb-4 flex items-center justify-between shrink-0">
+          <div data-shell-part>
+            <div class="flex items-center gap-2.5">
+              <h1 id="page-title" class="text-[24px] font-bold tracking-tight text-[#000000] leading-none">
+                Dashboard
+              </h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFFFFF] text-[#14223D] border border-[#E5E5E5] shadow-sm">
+                Windows 11 Desktop
+              </span>
+            </div>
+            <p id="page-subtitle" class="text-[13px] text-[#14223D] opacity-80 mt-1.5">
+              Manage folder access, directory visibility, file encryption, and local vault backups.
+            </p>
+          </div>
+
+          <!-- Top Right Quick Status & Window Caption Controls -->
+          <div class="flex items-center gap-4" data-shell-part>
+            <button
+              type="button"
+              class="btn-primary px-4 py-2 text-[13px] inline-flex items-center gap-2"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Add Folder</span>
+            </button>
+
+            <!-- Frameless window controls: inline with Add Folder, vertically centered -->
+            <div id="caption-controls">
+            <button type="button" id="win-min" class="win-caption-btn" aria-label="Minimize window">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="1.5" y1="6" x2="10.5" y2="6"/>
+              </svg>
+            </button>
+            <button type="button" id="win-max" class="win-caption-btn" aria-label="Maximize window">
+              <svg class="win-ico-max" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="9" height="9" rx="1"/>
+              </svg>
+              <svg class="win-ico-restore" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <rect x="1.5" y="3.5" width="7" height="7" rx="1"/>
+                <rect x="4" y="1" width="7" height="7" rx="1"/>
+              </svg>
+            </button>
+            <button type="button" id="win-close" class="win-caption-btn win-caption-close" aria-label="Close window">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="2" y1="2" x2="10" y2="10"/>
+                <line x1="10" y1="2" x2="2" y2="10"/>
+              </svg>
+            </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- SCROLLABLE CONTENT BODY -->
+        <main class="flex-1 flex flex-col min-h-0 px-5">
+          <div class="flex-1 overflow-y-auto min-h-0 pb-[var(--shell-inset-y)]">
+
+          <!-- =========================================================
+               VIEW 1: DASHBOARD
+          ========================================================== -->
+          <section id="tab-dashboard" class="space-y-4">
+
+            <!-- Top Row: Welcome Frosted Card + 3 Summary Metric Cards -->
+            <div class="grid grid-cols-12 gap-4">
+              <!-- Welcome Hero Card -->
+              <div class="col-span-12 lg:col-span-5 glass-card-elevated p-5 flex flex-col justify-between">
+                <div>
+                  <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#E5E5E5] bg-opacity-70 text-[#14223D] text-[11px] font-semibold mb-3">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#FCA412]"></span>
+                    <span>Local Vault Protection</span>
+                  </div>
+                  <h2 class="text-[20px] font-bold text-[#000000] tracking-tight">
+                    Welcome to Folder Locker
+                  </h2>
+                  <p class="text-[13px] text-[#14223D] opacity-85 mt-1 leading-relaxed">
+                    Manage and protect your folders in one place using local access locks, directory hiding, and file encryption.
+                  </p>
+                </div>
+
+                <div class="mt-4 pt-3.5 border-t border-[#E5E5E5] flex items-center justify-between gap-2">
+                  <button type="button" class="btn-primary px-4 py-2 text-[12.5px] inline-flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 11v6"/><path d="M9 14h6"/>
+                      <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                    </svg>
+                    <span>Add Folder</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3 Compact Summary Metric Cards (Real State Only) -->
+              <div class="col-span-12 lg:col-span-7 grid grid-cols-3 gap-4">
+                <!-- Total Folders -->
+                <div class="glass-card p-5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[12.5px] font-semibold text-[#14223D]">Total Folders</span>
+                    <div class="w-9 h-9 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-center text-[#14223D] shadow-sm">
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="mt-4">
+                    <div id="metric-total" class="text-[32px] font-bold text-[#000000] leading-none">0</div>
+                    <div class="text-[11.5px] text-[#14223D] opacity-75 mt-1.5">Registered local directories</div>
+                  </div>
+                </div>
+
+                <!-- Locked Folders -->
+                <div class="glass-card p-5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[12.5px] font-semibold text-[#14223D]">Locked Folders</span>
+                    <div class="w-9 h-9 rounded-[12px] bg-[#14223D] flex items-center justify-center text-[#FCA412] shadow-sm">
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="11" width="16" height="10" rx="2"/>
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="mt-4">
+                    <div id="metric-locked" class="text-[32px] font-bold text-[#000000] leading-none">0</div>
+                    <div class="text-[11.5px] text-[#14223D] opacity-75 mt-1.5">Access restricted by lock</div>
+                  </div>
+                </div>
+
+                <!-- Hidden Folders -->
+                <div class="glass-card p-5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[12.5px] font-semibold text-[#14223D]">Hidden Folders</span>
+                    <div class="w-9 h-9 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-center text-[#000000] shadow-sm">
+                      <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="mt-4">
+                    <div id="metric-hidden" class="text-[32px] font-bold text-[#000000] leading-none">0</div>
+                    <div class="text-[11.5px] text-[#14223D] opacity-75 mt-1.5">Concealed from File Explorer</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Middle Row: Quick Operations Floating Card -->
+            <div class="glass-card p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
+                <div>
+                  <h3 class="text-[15px] font-semibold text-[#000000]">Quick Operations</h3>
+                  <p id="quick-target-label" class="text-[12px] text-[#14223D] opacity-75">
+                    Select a folder below or add a directory to run folder operations.
+                  </p>
+                </div>
+                <span class="text-[11.5px] font-medium text-[#14223D] px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5E5E5]">
+                  Direct NTFS Operations
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <!-- Add Folder -->
+                <button type="button" class="btn-primary py-3 px-3.5 text-[13px] flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 11v6"/><path d="M9 14h6"/>
+                    <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                  </svg>
+                  <span>Add Folder</span>
+                </button>
+
+                <!-- Lock Folder -->
+                <button type="button" class="btn-secondary py-3 px-3.5 text-[13px] flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 text-[#FCA412] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="11" width="16" height="10" rx="2"/>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                  </svg>
+                  <span>Lock Folder</span>
+                </button>
+
+                <!-- Unlock Folder -->
+                <button type="button" class="btn-secondary py-3 px-3.5 text-[13px] flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 text-[#14223D] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="11" width="16" height="10" rx="2"/>
+                    <path d="M8 11V7a4 4 0 0 1 7.6-1.6"/>
+                  </svg>
+                  <span>Unlock Folder</span>
+                </button>
+
+                <!-- Hide Folder -->
+                <button type="button" class="btn-secondary py-3 px-3.5 text-[13px] flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 text-[#14223D] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                  <span>Hide Folder</span>
+                </button>
+
+                <!-- Restore Hidden -->
+                <button type="button" class="btn-secondary py-3 px-3.5 text-[13px] flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 text-[#14223D] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                  </svg>
+                  <span>Restore Hidden</span>
+                </button>
+
+                <!-- Remove Folder -->
+                <button type="button" class="btn-secondary py-3 px-3.5 text-[13px] flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 text-[#000000] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    <path d="M10 11v6"/><path d="M14 11v6"/>
+                  </svg>
+                  <span>Remove Folder</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Split Row: Managed Folders Preview (8 cols) + Encryption & Protection Status (4 cols) -->
+            <div class="grid grid-cols-12 gap-4">
+              <!-- Managed Folders Preview / Empty State -->
+              <div class="col-span-12 lg:col-span-8 glass-card p-5 flex flex-col justify-between min-h-[310px]">
+                <div class="flex items-center justify-between mb-3.5">
+                  <div class="flex items-center gap-2.5">
+                    <h3 class="text-[15px] font-semibold text-[#000000]">Managed Folders</h3>
+                    <span id="dashboard-folder-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E5E5E5] text-[#14223D]">
+                      0 folders
+                    </span>
+                  </div>
+                  <button
+                    id="dashboard-see-all-btn"
+                    type="button"
+                    class="hidden text-[12.5px] font-semibold text-[#14223D] hover:text-[#000000] underline decoration-[#FCA412] decoration-2 underline-offset-4"
+                  >
+                    Manage all folders &rarr;
+                  </button>
+                </div>
+
+                <!-- Clean Frosted-Glass Empty State (0 folders initially) -->
+                <div id="dashboard-empty-state" class="neumorphic-inset flex-1 py-10 px-6 flex flex-col items-center justify-center text-center">
+                  <div class="w-12 h-12 rounded-[15px] bg-[#FFFFFF] border border-[#E5E5E5] shadow-sm flex items-center justify-center text-[#14223D] mb-3.5">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                    </svg>
+                  </div>
+                  <h4 class="text-[16px] font-bold text-[#000000]">No folders added yet</h4>
+                  <p class="text-[13px] text-[#14223D] opacity-80 mt-1 mb-5">Add a folder to get started.</p>
+                  <button type="button" class="btn-primary px-5 py-2.5 text-[13px] inline-flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Add Folder</span>
+                  </button>
+                </div>
+
+                <!-- Populated Managed Folders List Preview -->
+                <div id="dashboard-folder-list" class="hidden space-y-2.5"></div>
+              </div>
+
+              <!-- Encryption & Protection Status Card (Real State Only) -->
+              <div class="col-span-12 lg:col-span-4 glass-card p-5 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-[15px] font-semibold text-[#000000]">Encryption &amp; Vault Status</h3>
+                  <p class="text-[12px] text-[#14223D] opacity-75 mt-0.5">
+                    Active protection modules on this Windows machine
+                  </p>
+
+                  <div class="mt-4 space-y-2.5">
+                    <div class="p-3 rounded-[13px] bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-between">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-[10px] bg-[#14223D] text-[#FCA412] flex items-center justify-center">
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="4" y="11" width="16" height="10" rx="2"/>
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                          </svg>
+                        </div>
+                        <div>
+                          <div class="text-[12.5px] font-semibold text-[#000000]">Master Authentication</div>
+                          <div class="text-[11px] text-[#14223D] opacity-75">Session unlocked</div>
+                        </div>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FCA412] text-[#000000]">Active</span>
+                    </div>
+
+                    <div class="p-3 rounded-[13px] bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-between">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-[10px] bg-[#E5E5E5] text-[#14223D] flex items-center justify-center">
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                          </svg>
+                        </div>
+                        <div>
+                          <div class="text-[12.5px] font-semibold text-[#000000]">Encrypted Files</div>
+                          <div class="text-[11px] text-[#14223D] opacity-75">Local file cipher workspace</div>
+                        </div>
+                      </div>
+                      <span id="status-encrypted-count" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#14223D] text-[#FFFFFF]">0 files</span>
+                    </div>
+
+                    <div class="p-3 rounded-[13px] bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-between">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-[10px] bg-[#E5E5E5] text-[#14223D] flex items-center justify-center">
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                          </svg>
+                        </div>
+                        <div>
+                          <div class="text-[12.5px] font-semibold text-[#000000]">Registry Backup</div>
+                          <div class="text-[11px] text-[#14223D] opacity-75">Local JSON export ready</div>
+                        </div>
+                      </div>
+                      <button type="button" class="text-[11.5px] font-semibold text-[#14223D] underline decoration-[#FCA412] decoration-2">
+                        Open
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-secondary w-full mt-4 py-2.5 text-[12.5px] flex items-center justify-center gap-2"
+                >
+                  <span>Open File Encryption Workspace</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               VIEW 2: MANAGED FOLDERS
+          ========================================================== -->
+          <section id="tab-folders" class="hidden space-y-4">
+            <div class="glass-card-elevated p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <!-- Search Input -->
+                <div class="relative flex-1 max-w-md">
+                  <svg class="w-4 h-4 text-[#14223D] opacity-60 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <input
+                    id="folder-search-input"
+                    type="text"
+                    placeholder="Filter managed folders by name or Windows path..."
+                    class="w-full pl-10 pr-4 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13px] text-[#000000] placeholder-[#14223D]/50 focus:outline-none focus:border-[#FCA412]"
+                  />
+                </div>
+
+                <!-- Status Filter Pills -->
+                <div class="flex items-center gap-1.5 bg-[#E5E5E5]/65 p-1 rounded-[12px] border border-[#E5E5E5]">
+                  <button type="button" data-filter="All" class="filter-pill px-3 py-1.5 rounded-[9px] text-[12px] font-semibold bg-[#FFFFFF] text-[#000000] shadow-sm">All</button>
+                  <button type="button" data-filter="Locked" class="filter-pill px-3 py-1.5 rounded-[9px] text-[12px] font-medium text-[#14223D]">Locked</button>
+                  <button type="button" data-filter="Hidden" class="filter-pill px-3 py-1.5 rounded-[9px] text-[12px] font-medium text-[#14223D]">Hidden</button>
+                  <button type="button" data-filter="Unlocked" class="filter-pill px-3 py-1.5 rounded-[9px] text-[12px] font-medium text-[#14223D]">Unlocked</button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button type="button" class="btn-secondary px-4 py-2.5 text-[12.5px]">
+                  Restore All Hidden
+                </button>
+                <button type="button" class="btn-primary px-4 py-2.5 text-[12.5px] inline-flex items-center gap-2">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  <span>Add Folder</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="folders-full-workspace" class="glass-card p-5 min-h-[540px]"></div>
+          </section>
+
+          <!-- =========================================================
+               VIEW 3: FILE ENCRYPTION
+          ========================================================== -->
+          <section id="tab-encryption" class="hidden space-y-4">
+            <div class="grid grid-cols-12 gap-4">
+              <!-- Encrypt / Decrypt Action Form -->
+              <div class="col-span-12 lg:col-span-5 glass-card-elevated p-6 flex flex-col justify-between">
+                <div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E5E5E5] text-[#14223D] text-[11px] font-semibold">
+                    Local File Cipher
+                  </span>
+                  <h2 class="text-[19px] font-bold text-[#000000] mt-2.5">File Encryption &amp; Decryption</h2>
+                  <p class="text-[13px] text-[#14223D] opacity-80 mt-1">
+                    Encrypt individual sensitive files with your vault cipher or decrypt existing protected files.
+                  </p>
+
+                  <form class="mt-5 space-y-4">
+                    <div>
+                      <label for="encrypt-file-path" class="block text-[12.5px] font-semibold text-[#14223D] mb-1.5">
+                        Target File Path
+                      </label>
+                      <input
+                        id="encrypt-file-path"
+                        type="text"
+                        required
+                        placeholder="C:\Users\Documents\Private_Keys.pdf"
+                        class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13px] text-[#000000] focus:outline-none focus:border-[#FCA412]"
+                      />
+                      <div class="mt-2"></div>
+                    </div>
+
+                    <div class="pt-2 flex items-center gap-3">
+                      <button type="button" class="btn-secondary px-4 py-2.5 text-[13px]" data-action="pick-file">Browse...</button>
+                      <button type="submit" class="btn-primary flex-1 py-2.5 px-4 text-[13px] inline-flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="4" y="11" width="16" height="10" rx="2"/>
+                          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                        </svg>
+                        <span>Encrypt File</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="mt-6 p-3.5 rounded-[13px] bg-[#E5E5E5]/60 border border-[#E5E5E5] text-[12px] text-[#14223D]">
+                  Files encrypted in Folder Locker remain stored locally on your drive and require master authentication to decrypt.
+                </div>
+              </div>
+
+              <!-- Encrypted Files Registry -->
+              <div class="col-span-12 lg:col-span-7 glass-card p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-[16px] font-bold text-[#000000]">Protected File Registry</h3>
+                    <p class="text-[12.5px] text-[#14223D] opacity-75">Decrypt or manage encrypted local files</p>
+                  </div>
+                  <span id="encryption-count-pill" class="px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#FFFFFF] border border-[#E5E5E5] text-[#14223D]">
+                    0 files
+                  </span>
+                </div>
+
+                <div id="encrypted-files-container" class="flex-1 flex flex-col"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               VIEW 4: BACKUP & RESTORE
+          ========================================================== -->
+          <section id="tab-backup" class="hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Export Backup Card -->
+              <div class="glass-card-elevated p-6 flex flex-col justify-between">
+                <div>
+                  <div class="w-11 h-11 rounded-[14px] bg-[#14223D] text-[#FCA412] flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7 10 12 15 17 10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                  </div>
+                  <h2 class="text-[18px] font-bold text-[#000000]">Backup Vault Configuration</h2>
+                  <p class="text-[13px] text-[#14223D] opacity-80 mt-1.5 leading-relaxed">
+                    Export an offline backup archive containing your registered folder paths, lock states, hidden directory attributes, and encrypted file entries.
+                  </p>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-[#E5E5E5] flex items-center justify-between">
+                  <span id="backup-summary-text" class="text-[12px] font-medium text-[#14223D]">
+                    0 folders &bull; 0 encrypted files ready
+                  </span>
+                  <button type="button" class="btn-primary px-5 py-2.5 text-[13px]">
+                    Export Local Backup
+                  </button>
+                </div>
+              </div>
+
+              <!-- Restore Backup Card -->
+              <div class="glass-card-elevated p-6 flex flex-col justify-between">
+                <div>
+                  <div class="w-11 h-11 rounded-[14px] bg-[#FFFFFF] border border-[#E5E5E5] text-[#14223D] flex items-center justify-center mb-4 shadow-sm">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                      <path d="M3 3v5h5"/>
+                    </svg>
+                  </div>
+                  <h2 class="text-[18px] font-bold text-[#000000]">Restore Protected Folders</h2>
+                  <p class="text-[13px] text-[#14223D] opacity-80 mt-1.5 leading-relaxed">
+                    Import a previously saved Folder Locker backup file or restore all currently hidden and locked directories back to standard Windows visibility.
+                  </p>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-[#E5E5E5] flex items-center justify-end gap-2.5">
+                  <label class="btn-secondary px-4 py-2.5 text-[13px] cursor-pointer" data-action="import-vault-json">
+                    <span>Import Backup JSON</span>
+                  </label>
+                  <button type="button" class="btn-secondary px-4 py-2.5 text-[13px]" data-action="restore-all-hidden">
+                    Restore All Hidden
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               VIEW 5: AUTHENTICATION
+          ========================================================== -->
+          <section id="tab-auth" class="hidden space-y-4">
+            <div class="grid grid-cols-12 gap-4">
+              <div class="col-span-12 lg:col-span-6 glass-card-elevated p-6">
+                <h2 class="text-[18px] font-bold text-[#000000]">Master Password Authentication</h2>
+                <p class="text-[13px] text-[#14223D] opacity-80 mt-1">
+                  Update the master password required to unlock Folder Locker and access protected directories.
+                </p>
+
+                <form class="mt-5 space-y-4">
+                  <div>
+                    <label for="current-master-pass" class="block text-[12.5px] font-semibold text-[#14223D] mb-1.5">
+                      Current Master Password
+                    </label>
+                    <input
+                      id="current-master-pass"
+                      type="password"
+                      required
+                      placeholder="Enter current master password"
+                      class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13px] text-[#000000] focus:outline-none focus:border-[#FCA412]"
+                    />
+                  </div>
+                  <div>
+                    <label for="new-master-pass" class="block text-[12.5px] font-semibold text-[#14223D] mb-1.5">
+                      New Master Password
+                    </label>
+                    <input
+                      id="new-master-pass"
+                      type="password"
+                      required
+                      minlength="4"
+                      placeholder="Enter new master password (min. 4 characters)"
+                      class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13px] text-[#000000] focus:outline-none focus:border-[#FCA412]"
+                    />
+                  </div>
+                  <div>
+                    <label for="confirm-master-pass" class="block text-[12.5px] font-semibold text-[#14223D] mb-1.5">
+                      Confirm New Master Password
+                    </label>
+                    <input
+                      id="confirm-master-pass"
+                      type="password"
+                      required
+                      minlength="4"
+                      placeholder="Confirm new master password"
+                      class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13px] text-[#000000] focus:outline-none focus:border-[#FCA412]"
+                    />
+                  </div>
+
+                  <div class="pt-2 flex items-center gap-3">
+                    <button type="submit" class="btn-primary px-5 py-2.5 text-[13px]">
+                      Update Master Password
+                    </button>
+                    <button type="button" class="btn-secondary px-4 py-2.5 text-[13px]">
+                      Test Lock Screen
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="col-span-12 lg:col-span-6 glass-card p-6 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-[16px] font-bold text-[#000000]">Local Authentication Enforcement</h3>
+                  <p class="text-[13px] text-[#14223D] opacity-80 mt-1 leading-relaxed">
+                    Folder Locker verifies your master password locally before allowing any folder unlock, directory restore, or file decryption operation.
+                  </p>
+                  <div class="mt-5 p-4 rounded-[14px] bg-[#FFFFFF] border border-[#E5E5E5] space-y-2">
+                    <div class="flex items-center justify-between text-[12.5px]">
+                      <span class="text-[#14223D] font-medium">Authentication Scope</span>
+                      <span class="font-semibold text-[#000000]">Local Windows Session</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[12.5px]">
+                      <span class="text-[#14223D] font-medium">Authentication Scope</span>
+                      <span class="font-semibold text-[#000000]">Local Windows Session</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-5">
+                  <button type="button" class="btn-primary w-full py-2.5 text-[13px] flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="4" y="11" width="16" height="10" rx="2"/>
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                    </svg>
+                    <span>Lock Vault Immediately</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Application Settings Card -->
+            <div class="glass-card-elevated p-6">
+              <h3 class="text-[16px] font-bold text-[#000000]">Application Settings</h3>
+              <p class="text-[13px] text-[#14223D] opacity-80 mt-1">
+                Configure application appearance and behavior preferences.
+              </p>
+
+              <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Theme Selection -->
+                <div>
+                  <label class="block text-[12.5px] font-semibold text-[#14223D] mb-2">
+                    Theme
+                  </label>
+                  <div class="flex items-center gap-3">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="app-theme" value="Light" class="sr-only peer" checked />
+                      <div class="px-4 py-2 rounded-[10px] bg-[#FFFFFF] border border-[#E5E5E5] text-center text-[12.5px] font-medium text-[#14223D] peer-checked:bg-[#FCA412] peer-checked:text-[#000000] peer-checked:border-[#FCA412] transition-all">
+                        Light
+                      </div>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="app-theme" value="Dark" class="sr-only peer" />
+                      <div class="px-4 py-2 rounded-[10px] bg-[#FFFFFF] border border-[#E5E5E5] text-center text-[12.5px] font-medium text-[#14223D] peer-checked:bg-[#FCA412] peer-checked:text-[#000000] peer-checked:border-[#FCA412] transition-all">
+                        Dark
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          </div>
+        </main>
+      </div>
+
+      <!-- =========================================================
+           FRAMELESS WINDOW CHROME (outside the inert shell parts)
+      ========================================================== -->
+      <div id="drag-strip-top" data-window-drag aria-hidden="true"></div>
+
+      <div class="window-grips" aria-hidden="true">
+        <div class="resize-grip grip-n" data-window-resize="top"></div>
+        <div class="resize-grip grip-s" data-window-resize="bottom"></div>
+        <div class="resize-grip grip-w" data-window-resize="left"></div>
+        <div class="resize-grip grip-e" data-window-resize="right"></div>
+        <div class="resize-grip grip-nw" data-window-resize="topleft"></div>
+        <div class="resize-grip grip-ne" data-window-resize="topright"></div>
+        <div class="resize-grip grip-sw" data-window-resize="bottomleft"></div>
+        <div class="resize-grip grip-se" data-window-resize="bottomright"></div>
+      </div>
+
+      <!-- =========================================================
+           MODAL: ADD FOLDER DIALOG
+      ========================================================== -->
+      <div
+        id="add-folder-modal"
+        class="hidden absolute inset-0 z-40 bg-[#14223D]/35 backdrop-blur-md flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-modal-title"
+      >
+        <div class="w-full max-w-[470px] glass-card-elevated p-6">
+          <div class="flex items-center justify-between pb-3.5 border-b border-[#E5E5E5]">
+            <h3 id="add-modal-title" class="text-[17px] font-bold text-[#000000]">Add Folder to Vault</h3>
+            <button
+              type="button"
+              class="w-8 h-8 rounded-[10px] bg-[#E5E5E5]/70 hover:bg-[#E5E5E5] flex items-center justify-center text-[#14223D]"
+              aria-label="Close modal"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <form class="mt-4 space-y-4">
+            <div>
+              <label for="new-folder-path" class="block text-[12.5px] font-semibold text-[#14223D] mb-1.5">
+                Windows Directory Path
+              </label>
+              <input
+                id="new-folder-path"
+                type="text"
+                required
+                placeholder="C:\Users\Documents\Confidential_Archive"
+                class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13.5px] text-[#000000] focus:outline-none focus:border-[#FCA412]"
+              />
+              <button type="button" class="mt-2 btn-secondary px-3 py-1.5 text-[12px]" data-action="pick-folder">Browse...</button>
+              <div class="mt-2"></div>
+            </div>
+
+            <div>
+              <span class="block text-[12.5px] font-semibold text-[#14223D] mb-1.5">
+                Protection Mode
+              </span>
+              <div class="grid grid-cols-3 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="folderMode" value="Locked" class="sr-only peer" />
+                  <div class="py-2.5 px-3 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-center text-[12.5px] font-medium text-[#14223D] peer-checked:bg-[#14223D] peer-checked:text-[#FFFFFF] peer-checked:border-[#14223D]">
+                    Lock Folder
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="folderMode" value="Hidden" checked class="sr-only peer" />
+                  <div class="py-2.5 px-3 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-center text-[12.5px] font-medium text-[#14223D] peer-checked:bg-[#14223D] peer-checked:text-[#FFFFFF] peer-checked:border-[#14223D]">
+                    Hide Folder
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="folderMode" value="Unlocked" class="sr-only peer" />
+                  <div class="py-2.5 px-3 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-center text-[12.5px] font-medium text-[#14223D] peer-checked:bg-[#14223D] peer-checked:text-[#FFFFFF] peer-checked:border-[#14223D]">
+                    Register Only
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#E5E5E5] flex items-center justify-end gap-2.5">
+              <button type="button" class="btn-secondary px-4 py-2 text-[13px]">
+                Cancel
+              </button>
+              <button type="submit" class="btn-primary px-5 py-2 text-[13px]">
+                Add Folder
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           OVERLAY: AUTHENTICATION / LOCKED VAULT SCREEN
+      ========================================================== -->
+      <div
+        id="vault-lock-overlay"
+        class="hidden absolute inset-0 z-50 bg-[#14223D]/85 backdrop-blur-xl flex items-center justify-center p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-lock-title"
+      >
+        <div class="w-full max-w-[420px] glass-card-elevated p-7 text-center">
+          <div class="w-14 h-14 rounded-[18px] bg-[#14223D] text-[#FCA412] mx-auto flex items-center justify-center shadow-lg mb-4">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+          </div>
+          <h2 id="auth-lock-title" class="text-[20px] font-bold text-[#000000]">Folder Locker Locked</h2>
+          <p class="text-[13px] text-[#14223D] opacity-80 mt-1">
+            Enter your master password to authenticate and unlock the application workspace.
+          </p>
+
+          <form class="mt-5 space-y-3.5 text-left">
+            <div>
+              <label for="unlock-password-input" class="block text-[12px] font-semibold text-[#14223D] mb-1">
+                Master Password
+              </label>
+              <input
+                id="unlock-password-input"
+                type="password"
+                required
+                placeholder="Enter master password"
+                class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13.5px] text-[#000000] focus:outline-none focus:border-[#FCA412]"
+              />
+              <p id="unlock-error-msg" class="hidden text-[12px] font-semibold text-[#000000] bg-[#FCA412]/25 px-3 py-1.5 rounded-[8px] mt-2">
+                Incorrect master password. Please try again.
+              </p>
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-2.5 text-[13.5px]">
+              Authenticate &amp; Unlock
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- FIRST-RUN SETUP -->
+      <div id="setup-overlay" class="hidden absolute inset-0 z-50 bg-[#14223D]/85 backdrop-blur-xl flex items-center justify-center p-6" role="dialog" aria-modal="true">
+        <div class="w-full max-w-[420px] glass-card-elevated p-7">
+          <h2 class="text-[20px] font-bold text-[#000000]">Create Master Password</h2>
+          <p class="text-[13px] text-[#14223D] opacity-80 mt-1">Create a password to protect Folder Locker.</p>
+          <form id="setup-form" class="mt-5 space-y-3.5">
+            <input id="setup-password" type="password" required minlength="4" placeholder="New master password" class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13.5px]" />
+            <input id="setup-confirm" type="password" required minlength="4" placeholder="Confirm master password" class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5E5E5] text-[13.5px]" />
+            <p id="setup-error" class="hidden text-[12px] font-semibold text-[#B42318]"></p>
+            <button type="submit" class="btn-primary w-full py-2.5 text-[13.5px]">Create Password</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- DATABASE INTEGRITY BLOCK -->
+      <div id="integrity-overlay" class="hidden absolute inset-0 z-50 bg-[#14223D]/85 backdrop-blur-xl flex items-center justify-center p-6" role="alertdialog" aria-modal="true">
+        <div class="w-full max-w-[420px] glass-card-elevated p-7 text-center">
+          <h2 class="text-[20px] font-bold text-[#000000]">Database Integrity Alert</h2>
+          <p class="text-[13px] text-[#14223D] opacity-80 mt-2">Folder Locker detected that locker.db does not match its saved signature. Restore a trusted backup, rebuild the signature to trust the current database, or close the app.</p>
+          <div class="mt-5 space-y-2.5">
+            <button id="integrity-restore" type="button" class="btn-secondary w-full py-2.5 text-[13.5px]">Restore from backup</button>
+            <button id="integrity-rebuild" type="button" class="btn-secondary w-full py-2.5 text-[13.5px]">Rebuild signature</button>
+            <button id="integrity-close" type="button" class="btn-primary w-full py-2.5 text-[13.5px]">Close app</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTLE FLOATING TOAST -->
+      <div
+        id="toast-banner"
+        class="hidden absolute bottom-6 right-7 z-40 px-4 py-3 rounded-[14px] bg-[#14223D] text-[#FFFFFF] text-[13px] shadow-xl border border-[rgba(255,255,255,0.14)] flex items-center gap-2.5"
+        role="status"
+      >
+        <span class="w-2 h-2 rounded-full bg-[#FCA412]"></span>
+        <span id="toast-text"></span>
+      </div>
+
+    </div>
+
+  <script src="js/bridge.js"></script>
+  <script src="js/dropdown.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

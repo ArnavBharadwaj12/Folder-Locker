@@ -56,7 +56,7 @@ python folder_locker_webview.py
 
 When debug mode is enabled, the developer tools window will open automatically, allowing you to inspect the DOM, debug JavaScript, and view console output. This is disabled by default for release builds.
 
-The previous PySide6 and Qt entry points were removed in the repository cleanup; they remain available in `..\Folder Locker v9.0.0_BACKUP_before_cleanup.zip`.
+
 
 Run the headless bridge tests with a redirected local app-data directory:
 
@@ -110,4 +110,4 @@ Arnav
 
 ## Project Status
 
-Folder Locker v9.0.0 is the current release of the project.
+Folder Locker v9.1.0 is the current release. The managed-folder rows expose stable automation IDs for the row, status, and Lock/Unlock controls.

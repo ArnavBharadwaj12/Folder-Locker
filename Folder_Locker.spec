@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-PyInstaller spec file for Folder Locker v9.0.0
+PyInstaller spec file for Folder Locker v9.1.0
 One-folder distribution configuration
 """
 

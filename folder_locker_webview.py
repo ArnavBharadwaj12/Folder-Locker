@@ -12,7 +12,7 @@ from bridge.api import Api
 from bridge.stdout_guard import BridgeLogSink
 
 
-APP_VERSION = "9.0.0"
+APP_VERSION = "9.1.0"
 # Dev-only debug mode: set FOLDER_LOCKER_DEBUG=1 to enable developer tools
 DEBUG_MODE = os.environ.get("FOLDER_LOCKER_DEBUG", "0") == "1"
 APP_NAME = "Folder Locker"

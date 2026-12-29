@@ -1,0 +1,232 @@
+/* Folder Locker web UI additions */
+:root {
+  /* Reusable control sizing for consistent dialog controls */
+  --fl-control-font-size: 13px;
+  --fl-control-min-width: 96px;
+  --fl-dropdown-option-height: 32px;
+  --fl-dropdown-gap: 4px;
+}
+.nav-pill-active { background: rgba(252,164,18,.14); color:#fff; }
+.nav-dot { width:6px; height:6px; border-radius:9999px; background:#FCA412; }
+.filter-pill.active, .filter-pill[aria-pressed="true"] { background:#fff; color:#000; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.btn-primary { background:#FCA412; color:#14223D; border-radius:12px; font-weight:700; }
+.btn-primary:hover { background:#e8960f; }
+.btn-secondary { background:#fff; color:#14223D; border:1px solid #E5E5E5; border-radius:12px; font-weight:600; }
+.btn-secondary:hover { border-color:#FCA412; }
+.neumorphic-inset { background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.75); border-radius:18px; box-shadow:inset 0 2px 8px rgba(20,34,61,.05); }
+
+/* Dark theme overrides for app.css components */
+[data-theme="dark"] .filter-pill.active,
+[data-theme="dark"] .filter-pill[aria-pressed="true"] {
+  background: #151D2B;
+  color: #F5F7FA;
+  border-color: #2B3748;
+}
+[data-theme="dark"] .neumorphic-inset {
+  background: #202B3B;
+  border-color: #2B3748;
+}
+
+/* Toggle switch for settings (keyboard accessible with Space, click on label toggles it) */
+.fl-toggle {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.fl-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.fl-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #E5E5E5;
+  border-radius: 11px;
+  transition: background-color 150ms ease;
+}
+.fl-toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 2px;
+  bottom: 2px;
+  background-color: #FFFFFF;
+  border-radius: 50%;
+  transition: transform 150ms ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.fl-toggle input:checked + .fl-toggle-slider {
+  background-color: #FCA412;
+}
+.fl-toggle input:checked + .fl-toggle-slider:before {
+  transform: translateX(18px);
+}
+.fl-toggle input:focus-visible + .fl-toggle-slider {
+  outline: 2px solid #FCA412;
+  outline-offset: 2px;
+}
+.fl-toggle input:disabled + .fl-toggle-slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+[data-theme="dark"] .fl-toggle-slider {
+  background-color: #202B3B;
+}
+[data-theme="dark"] .fl-toggle-slider:before {
+  background-color: #F5F7FA;
+}
+
+/* Custom dropdown for theme selection (themed to match app) */
+.fl-dropdown {
+  position: relative;
+  display: inline-block;
+}
+.fl-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  min-width: var(--fl-control-min-width);
+  font-size: var(--fl-control-font-size);
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  cursor: default; /* Desktop app cursor, not pointer */
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.fl-dropdown-trigger:hover {
+  border-color: rgba(252,164,18,0.5);
+}
+.fl-dropdown-trigger:focus-visible {
+  outline: none;
+  border-color: #FCA412;
+  box-shadow: 0 0 0 2px rgba(252,164,18,0.2);
+}
+.fl-dropdown-trigger.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: #E5E5E5;
+}
+[data-theme="dark"] .fl-dropdown-trigger {
+  background: #111A26;
+  border-color: #2B3748;
+  color: #F5F7FA;
+}
+[data-theme="dark"] .fl-dropdown-trigger:hover {
+  border-color: rgba(252,164,18,0.5);
+}
+[data-theme="dark"] .fl-dropdown-trigger.disabled {
+  background: #202B3B;
+}
+/* Chevron rotation when open */
+.fl-dropdown-trigger svg {
+  transition: transform 120ms ease;
+}
+.fl-dropdown-open svg {
+  transform: rotate(180deg);
+}
+
+/* Popup layer: positioned as sibling of modal card, outside glass effect.
+   Uses fixed positioning to be relative to viewport, not the modal overlay.
+   High z-index to ensure it renders above the modal card and all stacking contexts. */
+.fl-popup-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  /* No transform, filter, perspective, contain, or overflow to avoid affecting positioning */
+}
+
+.fl-dropdown-menu {
+  position: fixed; /* Fixed positioning relative to viewport */
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(20,34,61,0.12);
+  padding: 4px;
+  pointer-events: auto; /* Re-enable pointer events for the menu itself */
+  /* Base state: invisible */
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  /* Transition only when .is-open is added */
+  transition: opacity 100ms ease, transform 100ms ease;
+}
+[data-theme="dark"] .fl-dropdown-menu {
+  background: #151D2B;
+  border-color: #2B3748;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+/* Open state: fully visible */
+.fl-dropdown-menu.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+/* For long lists (>8 options), enable scrolling */
+.fl-dropdown-menu.fl-dropdown-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+}
+/* Fallback: ensure visibility even if transition fails or is reduced */
+@media (prefers-reduced-motion: reduce) {
+  .fl-dropdown-menu.is-open {
+    opacity: 1 !important;
+    transform: translateY(0) scale(1) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-dropdown-menu {
+    transition: none;
+  }
+  .fl-dropdown-trigger svg {
+    transition: none;
+  }
+}
+.fl-dropdown-option {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  height: var(--fl-dropdown-option-height);
+  font-size: var(--fl-control-font-size);
+  border-radius: 8px;
+  cursor: default; /* Desktop app cursor, not pointer */
+  transition: background-color 120ms ease;
+  user-select: none; /* Option labels not text-selectable */
+}
+/* Hover/keyboard-highlight: light neutral background */
+.fl-dropdown-option:hover,
+.fl-dropdown-option:focus {
+  background-color: rgba(20,34,61,0.04);
+}
+/* Selected: subtle tinted background only (no icon, no bold) */
+.fl-dropdown-option.selected {
+  background-color: rgba(20,34,61,0.06);
+}
+.fl-dropdown-option.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+[data-theme="dark"] .fl-dropdown-option:hover,
+[data-theme="dark"] .fl-dropdown-option:focus {
+  background-color: rgba(255,255,255,0.08);
+}
+[data-theme="dark"] .fl-dropdown-option.selected {
+  background-color: rgba(255,255,255,0.12);
+}
+
+/* Modal safety net: header/footer stay visible, only body scrolls. */
+.fl-modal-overlay { position:absolute; inset:0; z-index:60; background:rgba(20,34,61,.35); backdrop-filter:blur(12px); display:flex; align-items:center; justify-content:center; padding:16px; }
+.fl-modal-card { width:100%; max-width:560px; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); display:flex; flex-direction:column; min-height:0; }
+.fl-modal-header, .fl-modal-footer { flex:0 0 auto; }
+.fl-modal-body { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; }
+.fl-modal-body pre, .fl-log { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; user-select:text; }
+.fl-modal-card form, .fl-modal-card .space-y-3, .fl-modal-card .space-y-4 { min-height:0; }
+[inert] { pointer-events:none; }
+[data-theme="dark"] .fl-modal-overlay {
+  background: rgba(0,0,0,0.6);
+}

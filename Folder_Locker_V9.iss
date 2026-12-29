@@ -1,6 +1,6 @@
 
 #define MyAppName "Folder Locker"
-#define MyAppVersion "9.0.0"
+#define MyAppVersion "9.1.0"
 #define MyAppPublisher "Arnav Bharadwaj"
 #define MyAppExeName "Folder Locker.exe"
 
@@ -13,7 +13,7 @@ DefaultDirName={autopf}\Folder Locker
 DefaultGroupName=Folder Locker
 UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir=Installer
-OutputBaseFilename=Folder-Locker-Setup-v9.0.0
+OutputBaseFilename=Folder-Locker-Setup-v9.1.0
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
